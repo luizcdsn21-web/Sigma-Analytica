@@ -1,0 +1,4039 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Sigma Analytica</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js">
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+    <style>
+        /* ===== RESET E VARIÁVEIS ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #f5f7fa;
+            --bg-secondary: #ffffff;
+            --bg-card: #ffffff;
+            --bg-input: #f0f2f5;
+            --text-primary: #1a1a2e;
+            --text-secondary: #6b7280;
+            --text-tertiary: #9ca3af;
+            --accent: #4f46e5;
+            --accent-gradient: linear-gradient(135deg, #4f46e5, #7c3aed);
+            --success: #22c55e;
+            --success-bg: #dcfce7;
+            --danger: #ef4444;
+            --danger-bg: #fee2e2;
+            --warning: #eab308;
+            --border: #e5e7eb;
+            --shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            --shadow-hover: 0 4px 20px rgba(79, 70, 229, 0.12);
+            --radius: 14px;
+            --radius-sm: 8px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --header-bg: #ffffff;
+            --nav-bg: #ffffff;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #121212;
+            --bg-card: #1a1a1a;
+            --bg-input: #222222;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-tertiary: #64748b;
+            --border: #2a2a2a;
+            --shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+            --shadow-hover: 0 4px 20px rgba(79, 70, 229, 0.15);
+            --success-bg: #1a3a2a;
+            --danger-bg: #3a1a1a;
+            --header-bg: #121212;
+            --nav-bg: #121212;
+        }
+
+        html,
+        body {
+            height: 100%;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: background 0.3s ease, color 0.3s ease;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        ::-webkit-scrollbar {
+            width: 2px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 2px;
+        }
+
+        /* ===== APP CONTAINER ===== */
+        #app {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            max-width: 430px;
+            width: 100%;
+            margin: 0 auto;
+            background: var(--bg-primary);
+            transition: background 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @media (min-width: 431px) {
+            #app {
+                height: 95vh;
+                border-radius: 20px;
+                margin: 2.5vh auto;
+                box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            }
+        }
+
+        @media (max-width: 430px) {
+            #app {
+                height: 100vh;
+                border-radius: 0;
+                margin: 0;
+            }
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            padding: 10px 14px 8px;
+            background: var(--header-bg);
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+            transition: background 0.3s ease, border 0.3s ease;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+
+        .logo .accent {
+            color: var(--accent);
+        }
+
+        .logo-icon {
+            width: 28px;
+            height: 28px;
+            background: var(--accent-gradient);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-theme {
+            background: var(--bg-input);
+            border: none;
+            color: var(--text-secondary);
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-theme:hover {
+            transform: scale(1.05);
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-notification {
+            background: var(--bg-input);
+            border: none;
+            color: var(--text-secondary);
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .btn-notification .badge {
+            position: absolute;
+            top: -1px;
+            right: -1px;
+            width: 14px;
+            height: 14px;
+            background: var(--danger);
+            color: white;
+            font-size: 8px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        /* ===== PATRIMÔNIO ===== */
+        .patrimonio-container {
+            padding: 0 0 4px;
+        }
+
+        .patrimonio-label {
+            font-size: 10px;
+            color: var(--text-tertiary);
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        .patrimonio-valor {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-top: 1px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 1px 6px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+
+        .patrimonio-valor:hover {
+            background: var(--bg-input);
+        }
+
+        .patrimonio-valor .edit-icon {
+            font-size: 12px;
+            color: var(--text-tertiary);
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .patrimonio-valor:hover .edit-icon {
+            opacity: 1;
+        }
+
+        .patrimonio-variacao {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--success);
+            background: var(--success-bg);
+            padding: 1px 8px;
+            border-radius: 16px;
+            margin-top: 2px;
+        }
+
+        .patrimonio-variacao.negative {
+            color: var(--danger);
+            background: var(--danger-bg);
+        }
+
+        .patrimonio-chart {
+            margin-top: 6px;
+            height: 36px;
+            position: relative;
+        }
+
+        .patrimonio-chart canvas {
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        .patrimonio-periodos {
+            display: flex;
+            gap: 3px;
+            margin-top: 4px;
+        }
+
+        .patrimonio-periodos button {
+            padding: 1px 8px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--text-tertiary);
+            font-size: 9px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .patrimonio-periodos button.active {
+            background: var(--accent);
+            color: white;
+        }
+
+        .patrimonio-periodos button:hover:not(.active) {
+            color: var(--text-primary);
+        }
+
+        /* ===== CARDS DE INVESTIMENTOS ===== */
+        .investimentos-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            margin: 6px 0;
+        }
+
+        .investimento-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-sm);
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .investimento-card:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .investimento-card .icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            margin-bottom: 4px;
+        }
+
+        .investimento-card .icon.acoes {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+        .investimento-card .icon.fiis {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+        .investimento-card .icon.renda-fixa {
+            background: #fef3c7;
+            color: #d97706;
+        }
+        .investimento-card .icon.cripto {
+            background: #fce7f3;
+            color: #db2777;
+        }
+
+        [data-theme="dark"] .investimento-card .icon.acoes {
+            background: #1a2a4a;
+            color: #60a5fa;
+        }
+        [data-theme="dark"] .investimento-card .icon.fiis {
+            background: #1a3a2a;
+            color: #4ade80;
+        }
+        [data-theme="dark"] .investimento-card .icon.renda-fixa {
+            background: #3a2a1a;
+            color: #fbbf24;
+        }
+        [data-theme="dark"] .investimento-card .icon.cripto {
+            background: #3a1a2a;
+            color: #f472b6;
+        }
+
+        .investimento-card .nome {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .investimento-card .valor {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-top: 1px;
+        }
+
+        .investimento-card .variacao {
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--success);
+        }
+
+        .investimento-card .variacao.negative {
+            color: var(--danger);
+        }
+
+        /* ===== DESTAQUES ===== */
+        .destaques-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 6px 0 4px;
+        }
+
+        .destaques-header h3 {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .destaques-header .ver-mais {
+            font-size: 10px;
+            color: var(--accent);
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .destaques-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 5px;
+            margin-bottom: 8px;
+        }
+
+        .destaque-item {
+            background: var(--bg-card);
+            border-radius: var(--radius-sm);
+            padding: 8px 6px;
+            border: 1px solid var(--border);
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .destaque-item:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .destaque-item .nome {
+            font-size: 8px;
+            color: var(--text-tertiary);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .destaque-item .valor {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-top: 1px;
+        }
+
+        .destaque-item .variacao {
+            font-size: 9px;
+            font-weight: 600;
+        }
+
+        .destaque-item .variacao.positive {
+            color: var(--success);
+        }
+        .destaque-item .variacao.negative {
+            color: var(--danger);
+        }
+
+        /* ===== BOTTOM NAV ===== */
+        .bottom-nav {
+            display: flex;
+            background: var(--nav-bg);
+            border-top: 1px solid var(--border);
+            flex-shrink: 0;
+            padding: 2px 0 6px;
+            transition: background 0.3s ease, border 0.3s ease;
+        }
+
+        .bottom-nav .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0px;
+            padding: 4px 0;
+            border: none;
+            background: transparent;
+            color: var(--text-tertiary);
+            font-size: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .bottom-nav .nav-item i {
+            font-size: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .bottom-nav .nav-item.active {
+            color: var(--accent);
+        }
+
+        .bottom-nav .nav-item.active i {
+            transform: scale(1.05);
+        }
+
+        .bottom-nav .nav-item .nav-badge {
+            position: absolute;
+            top: -1px;
+            right: 50%;
+            transform: translateX(14px);
+            width: 14px;
+            height: 14px;
+            background: var(--danger);
+            color: white;
+            font-size: 7px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .bottom-nav .nav-item:hover {
+            color: var(--text-primary);
+        }
+
+        /* ===== CONTENT ===== */
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0 12px 4px;
+            background: var(--bg-primary);
+            transition: background 0.3s ease;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ===== CARD GENÉRICO ===== */
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius-sm);
+            padding: 10px;
+            margin-bottom: 6px;
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow);
+        }
+
+        .card-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        /* ===== INPUTS ===== */
+        .input-group {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 6px;
+        }
+
+        .input-group input {
+            flex: 1;
+            padding: 6px 10px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: var(--bg-input);
+            color: var(--text-primary);
+            font-size: 11px;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .input-group input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .input-group input::placeholder {
+            color: var(--text-tertiary);
+        }
+
+        .btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background: var(--accent-gradient);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--bg-input);
+            color: var(--text-secondary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: #fff;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        .btn-sm {
+            padding: 3px 8px;
+            font-size: 9px;
+        }
+
+        .btn-block {
+            width: 100%;
+        }
+
+        /* ===== TAG ===== */
+        .tag {
+            display: inline-block;
+            padding: 0 6px;
+            border-radius: 8px;
+            font-size: 8px;
+            font-weight: 600;
+        }
+
+        .tag-success {
+            background: var(--success-bg);
+            color: var(--success);
+        }
+        .tag-warning {
+            background: #fef3c7;
+            color: #d97706;
+        }
+        .tag-danger {
+            background: var(--danger-bg);
+            color: var(--danger);
+        }
+        .tag-info {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+
+        [data-theme="dark"] .tag-warning {
+            background: #3a2a1a;
+            color: #fbbf24;
+        }
+        [data-theme="dark"] .tag-danger {
+            background: #3a1a1a;
+            color: #f87171;
+        }
+        [data-theme="dark"] .tag-info {
+            background: #1a2a4a;
+            color: #60a5fa;
+        }
+
+        /* ===== MODAL ===== */
+        .modal-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 16px;
+            max-width: 320px;
+            width: 100%;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .modal-content h3 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+        }
+
+        .modal-content .modal-field {
+            margin-bottom: 8px;
+        }
+
+        .modal-content .modal-field label {
+            display: block;
+            font-size: 10px;
+            color: var(--text-secondary);
+            margin-bottom: 2px;
+            font-weight: 500;
+        }
+
+        .modal-content .modal-field input,
+        .modal-content .modal-field select {
+            width: 100%;
+            padding: 6px 10px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: var(--bg-input);
+            color: var(--text-primary);
+            font-size: 12px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .modal-content .modal-field input:focus,
+        .modal-content .modal-field select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .modal-actions .btn {
+            flex: 1;
+        }
+
+        /* ===== CARTEIRA ===== */
+        .carteira-ativos-lista {
+            margin-top: 4px;
+        }
+
+        .carteira-ativo-item-custom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 5px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .carteira-ativo-item-custom:last-child {
+            border-bottom: none;
+        }
+
+        .carteira-ativo-item-custom .info .ticker {
+            font-weight: 600;
+            color: var(--accent);
+            font-size: 12px;
+        }
+
+        .carteira-ativo-item-custom .info .nome {
+            font-size: 10px;
+            color: var(--text-secondary);
+        }
+
+        .carteira-ativo-item-custom .info .detalhes {
+            font-size: 9px;
+            color: var(--text-tertiary);
+        }
+
+        .carteira-ativo-item-custom .valor-total {
+            text-align: right;
+        }
+
+        .carteira-ativo-item-custom .valor-total .total {
+            font-weight: 700;
+            font-size: 13px;
+            color: var(--text-primary);
+        }
+
+        .carteira-ativo-item-custom .valor-total .preco {
+            font-size: 9px;
+            color: var(--text-tertiary);
+        }
+
+        .carteira-ativo-item-custom .remove-btn {
+            background: none;
+            border: none;
+            color: var(--text-tertiary);
+            cursor: pointer;
+            font-size: 12px;
+            padding: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .carteira-ativo-item-custom .remove-btn:hover {
+            color: var(--danger);
+        }
+
+        .carteira-resumo-custom {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 4px;
+            margin-top: 6px;
+        }
+
+        .carteira-resumo-custom .item {
+            background: var(--bg-input);
+            padding: 6px;
+            border-radius: var(--radius-sm);
+            text-align: center;
+        }
+
+        .carteira-resumo-custom .item .label {
+            font-size: 7px;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+        }
+
+        .carteira-resumo-custom .item .value {
+            font-size: 13px;
+            font-weight: 700;
+            margin-top: 1px;
+        }
+
+        /* ===== CARTEIRA PERFIL ===== */
+        .carteira-perfil {
+            display: flex;
+            gap: 3px;
+            margin-bottom: 6px;
+            flex-wrap: wrap;
+        }
+
+        .carteira-perfil button {
+            flex: 1;
+            min-width: 55px;
+            padding: 6px 4px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            font-size: 9px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .carteira-perfil button:hover {
+            border-color: var(--accent);
+            color: var(--text-primary);
+        }
+
+        .carteira-perfil button.active {
+            border-color: var(--accent);
+            background: var(--accent-gradient);
+            color: #fff;
+        }
+
+        .carteira-perfil button i {
+            display: block;
+            font-size: 14px;
+            margin-bottom: 1px;
+        }
+
+        .carteira-alocacao {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 3px;
+            margin-bottom: 6px;
+        }
+
+        .carteira-alocacao-item {
+            background: var(--bg-input);
+            padding: 6px;
+            border-radius: 4px;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+
+        .carteira-alocacao-item .label {
+            font-size: 8px;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+        }
+
+        .carteira-alocacao-item .value {
+            font-size: 16px;
+            font-weight: 700;
+            margin-top: 1px;
+        }
+
+        .carteira-ativo-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 3px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .carteira-ativo-item:last-child {
+            border-bottom: none;
+        }
+
+        .carteira-ativo-item .ticker {
+            font-weight: 600;
+            color: var(--accent);
+            font-size: 11px;
+        }
+
+        .carteira-ativo-item .nome {
+            color: var(--text-secondary);
+            font-size: 10px;
+        }
+
+        .carteira-ativo-item .peso {
+            font-weight: 600;
+            font-size: 11px;
+        }
+
+        .barra-progresso {
+            width: 100%;
+            height: 3px;
+            background: var(--bg-input);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 1px;
+        }
+
+        .barra-progresso .fill {
+            height: 100%;
+            border-radius: 2px;
+            transition: width 0.6s ease;
+        }
+
+        .carteira-resumo {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 3px;
+            margin-top: 4px;
+        }
+
+        .carteira-resumo-item {
+            text-align: center;
+            padding: 4px;
+            background: var(--bg-input);
+            border-radius: 4px;
+        }
+
+        .carteira-resumo-item .label {
+            font-size: 7px;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+        }
+
+        .carteira-resumo-item .value {
+            font-size: 12px;
+            font-weight: 700;
+            margin-top: 1px;
+        }
+
+        /* ===== SUGESTÕES ===== */
+        .sugestoes-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px;
+        }
+
+        .sugestao-item {
+            background: var(--bg-input);
+            padding: 6px 8px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid transparent;
+        }
+
+        .sugestao-item:hover {
+            border-color: var(--accent);
+            transform: translateY(-1px);
+        }
+
+        .sugestao-item .ticker {
+            font-weight: 700;
+            font-size: 11px;
+            color: var(--accent);
+        }
+
+        .sugestao-item .nome {
+            font-size: 8px;
+            color: var(--text-secondary);
+        }
+
+        .sugestao-item .score {
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .sugestao-item .info {
+            text-align: right;
+        }
+
+        .sugestao-item .info .dy {
+            font-size: 8px;
+            color: var(--text-tertiary);
+        }
+
+        .ranking-categoria {
+            margin-bottom: 4px;
+        }
+
+        .ranking-categoria .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 2px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 9px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .ranking-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 2px 0;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .ranking-item:hover {
+            background: var(--bg-input);
+            padding-left: 4px;
+            border-radius: 4px;
+        }
+
+        .ranking-item:last-child {
+            border-bottom: none;
+        }
+
+        .ranking-item .pos {
+            font-size: 8px;
+            color: var(--text-tertiary);
+            width: 16px;
+            font-weight: 600;
+        }
+
+        .ranking-item .ticker {
+            font-weight: 600;
+            font-size: 10px;
+            color: var(--accent);
+        }
+
+        .ranking-item .nome {
+            font-size: 8px;
+            color: var(--text-secondary);
+        }
+
+        .ranking-item .value {
+            font-size: 9px;
+            font-weight: 600;
+            text-align: right;
+        }
+
+        /* ===== RESULTADO ANÁLISE ===== */
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3px;
+            flex-wrap: wrap;
+            gap: 2px;
+        }
+
+        .result-ticker {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .result-type {
+            font-size: 8px;
+            background: var(--bg-input);
+            padding: 1px 8px;
+            border-radius: 12px;
+            color: var(--text-secondary);
+        }
+
+        .result-interp {
+            color: var(--text-secondary);
+            font-size: 10px;
+            line-height: 1.4;
+            margin-bottom: 4px;
+        }
+
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 2px 0;
+            border-bottom: 1px solid var(--border);
+            gap: 4px;
+        }
+
+        .metric-row:last-child {
+            border-bottom: none;
+        }
+
+        .metric-label {
+            color: var(--text-secondary);
+            font-size: 9px;
+        }
+
+        .metric-value {
+            font-weight: 600;
+            font-size: 9px;
+            text-align: right;
+        }
+
+        .metric-compare {
+            font-size: 7px;
+            color: var(--text-tertiary);
+            margin-top: 1px;
+        }
+
+        .point-list {
+            list-style: none;
+            padding: 0;
+            margin: 2px 0;
+        }
+
+        .point-list li {
+            padding: 1px 0;
+            font-size: 9px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .point-list li i {
+            font-size: 10px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 120px;
+            margin: 3px 0;
+        }
+
+        .chart-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 2px;
+            margin-top: 3px;
+        }
+
+        .chart-stat {
+            text-align: center;
+            padding: 2px;
+            background: var(--bg-input);
+            border-radius: 4px;
+        }
+
+        .chart-stat .label {
+            font-size: 6px;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+        }
+
+        .chart-stat .value {
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        /* ===== CALCULADORA ===== */
+        .calc-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px;
+            margin-bottom: 6px;
+        }
+
+        .calc-field {
+            background: var(--bg-input);
+            padding: 6px 8px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+        }
+
+        .calc-field label {
+            display: block;
+            font-size: 8px;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 1px;
+        }
+
+        .calc-field input {
+            width: 100%;
+            padding: 4px 6px;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 12px;
+            font-weight: 600;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .calc-field input:focus {
+            border-color: var(--accent);
+        }
+
+        .calc-field .hint {
+            font-size: 6px;
+            color: var(--text-tertiary);
+            margin-top: 1px;
+        }
+
+        .calc-resultado {
+            margin-top: 6px;
+            padding: 8px;
+            background: var(--bg-input);
+            border-radius: var(--radius-sm);
+            border-left: 3px solid var(--accent);
+        }
+
+        .calc-resultado .valor-principal {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .calc-resultado .valor-destaque {
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .calc-resumo {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 3px;
+            margin-top: 4px;
+        }
+
+        .calc-resumo-item {
+            text-align: center;
+            padding: 4px;
+            background: var(--bg-secondary);
+            border-radius: 4px;
+            border: 1px solid var(--border);
+        }
+
+        .calc-resumo-item .label {
+            font-size: 6px;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+        }
+
+        .calc-resumo-item .value {
+            font-size: 11px;
+            font-weight: 700;
+            margin-top: 1px;
+        }
+
+        /* ===== COMPARAÇÃO ===== */
+        .compare-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2px;
+            margin: 3px 0;
+        }
+
+        .compare-tag {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            background: var(--accent-gradient);
+            color: #fff;
+            padding: 1px 6px;
+            border-radius: 10px;
+            font-size: 9px;
+            font-weight: 500;
+        }
+
+        .compare-tag .remove {
+            cursor: pointer;
+            font-size: 10px;
+            opacity: 0.7;
+        }
+
+        .compare-tag .remove:hover {
+            opacity: 1;
+        }
+
+        .compare-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 9px;
+        }
+
+        .compare-table th {
+            text-align: left;
+            color: var(--text-secondary);
+            font-weight: 500;
+            padding: 2px 1px;
+            border-bottom: 1px solid var(--border);
+            font-size: 7px;
+        }
+
+        .compare-table td {
+            padding: 2px 1px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .compare-table .best {
+            color: var(--success);
+            font-weight: 700;
+        }
+
+        .compare-table .worst {
+            color: var(--danger);
+        }
+
+        /* ===== FILTROS ===== */
+        .filter-group {
+            margin-bottom: 4px;
+        }
+
+        .filter-group label {
+            display: block;
+            font-size: 8px;
+            color: var(--text-secondary);
+            margin-bottom: 1px;
+            font-weight: 500;
+        }
+
+        .filter-group select {
+            width: 100%;
+            padding: 4px 6px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: var(--bg-input);
+            color: var(--text-primary);
+            font-size: 9px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .filter-group select:focus {
+            border-color: var(--accent);
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 2px;
+            -webkit-appearance: none;
+            background: var(--border);
+            border-radius: 2px;
+            outline: none;
+            transition: background 0.3s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--accent);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .filter-result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 2px 0;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .filter-result-item:hover {
+            background: var(--bg-input);
+            padding-left: 4px;
+            border-radius: 4px;
+        }
+
+        .filter-result-item .ticker {
+            font-weight: 600;
+            color: var(--accent);
+            font-size: 10px;
+        }
+
+        .filter-result-item .name {
+            color: var(--text-secondary);
+            font-size: 9px;
+        }
+
+        .filter-result-item .badges {
+            display: flex;
+            gap: 2px;
+            font-size: 7px;
+            flex-wrap: wrap;
+        }
+
+        /* ===== NOTÍCIAS ===== */
+        .news-item {
+            padding: 5px;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .news-item:hover {
+            background: var(--bg-input);
+            border-radius: 4px;
+        }
+
+        .news-item:last-child {
+            border-bottom: none;
+        }
+
+        .news-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 7px;
+            color: var(--text-tertiary);
+            margin-bottom: 1px;
+        }
+
+        .news-title {
+            font-weight: 600;
+            font-size: 10px;
+            color: var(--text-primary);
+        }
+
+        .news-summary {
+            font-size: 9px;
+            color: var(--text-secondary);
+            margin-top: 1px;
+            line-height: 1.3;
+        }
+
+        .news-source {
+            font-size: 7px;
+            color: var(--accent);
+            font-weight: 500;
+        }
+
+        /* ===== MACRO ===== */
+        .macro-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 3px;
+            margin-bottom: 4px;
+        }
+
+        .macro-item {
+            background: var(--bg-input);
+            padding: 5px;
+            border-radius: 4px;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+
+        .macro-item .label {
+            font-size: 6px;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .macro-item .value {
+            font-size: 11px;
+            font-weight: 700;
+            margin-top: 1px;
+        }
+
+        .macro-analysis {
+            font-size: 10px;
+            color: var(--text-secondary);
+            line-height: 1.3;
+            padding: 5px;
+            background: var(--bg-input);
+            border-radius: 4px;
+            border-left: 3px solid var(--accent);
+        }
+
+        /* ===== EDUCAÇÃO ===== */
+        .edu-item {
+            padding: 5px;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .edu-item:hover {
+            background: var(--bg-input);
+            border-radius: 4px;
+        }
+
+        .edu-item:last-child {
+            border-bottom: none;
+        }
+
+        .edu-title {
+            font-weight: 600;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .edu-content {
+            margin-top: 3px;
+            font-size: 9px;
+            color: var(--text-secondary);
+            line-height: 1.3;
+            white-space: pre-wrap;
+        }
+
+        .edu-source {
+            font-size: 7px;
+            color: var(--text-tertiary);
+            margin-top: 2px;
+        }
+
+        .glossary-item {
+            padding: 2px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .glossary-item:last-child {
+            border-bottom: none;
+        }
+
+        .glossary-term {
+            font-weight: 600;
+            color: var(--accent);
+            font-size: 10px;
+        }
+
+        .glossary-def {
+            font-size: 9px;
+            color: var(--text-secondary);
+            margin-top: 1px;
+        }
+
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 12px;
+            gap: 5px;
+            color: var(--text-secondary);
+        }
+
+        .spinner {
+            width: 12px;
+            height: 12px;
+            border: 2px solid var(--border);
+            border-top: 2px solid var(--accent);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .empty-state {
+            padding: 10px 6px;
+            text-align: center;
+            color: var(--text-tertiary);
+        }
+
+        .empty-state i {
+            font-size: 18px;
+            margin-bottom: 3px;
+            opacity: 0.5;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0 4px;
+            border-radius: 4px;
+            font-size: 6px;
+            font-weight: 600;
+        }
+
+        .mt-8 {
+            margin-top: 8px;
+        }
+        .mb-8 {
+            margin-bottom: 8px;
+        }
+        .flex {
+            display: flex;
+        }
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .gap-4 {
+            gap: 4px;
+        }
+        .wrap {
+            flex-wrap: wrap;
+        }
+
+        .text-success {
+            color: var(--success);
+        }
+        .text-danger {
+            color: var(--danger);
+        }
+        .text-warning {
+            color: var(--warning);
+        }
+        .text-accent {
+            color: var(--accent);
+        }
+        .text-secondary {
+            color: var(--text-secondary);
+        }
+        .text-tertiary {
+            color: var(--text-tertiary);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 430px) {
+            .sugestoes-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .calc-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .macro-grid {
+                grid-template-columns: 1fr 1fr 1fr 1fr;
+            }
+            .chart-stats {
+                grid-template-columns: 1fr 1fr 1fr 1fr;
+            }
+            .destaques-grid {
+                grid-template-columns: 1fr 1fr 1fr;
+            }
+            .investimentos-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .header {
+                padding: 8px 12px 6px;
+            }
+            .patrimonio-valor {
+                font-size: 18px;
+            }
+            .content {
+                padding: 0 10px 2px;
+            }
+            .bottom-nav .nav-item {
+                font-size: 7px;
+            }
+            .bottom-nav .nav-item i {
+                font-size: 13px;
+            }
+            .carteira-resumo-custom {
+                grid-template-columns: 1fr 1fr 1fr;
+            }
+            .modal-content {
+                max-width: 280px;
+                padding: 14px;
+            }
+            .carteira-resumo {
+                grid-template-columns: 1fr 1fr 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .sugestoes-grid {
+                grid-template-columns: 1fr;
+            }
+            .macro-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .destaques-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .investimentos-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .carteira-resumo-custom {
+                grid-template-columns: 1fr 1fr;
+            }
+            .patrimonio-valor {
+                font-size: 16px;
+            }
+            .carteira-resumo {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app">
+
+        <!-- ===== HEADER ===== -->
+        <header class="header">
+            <div class="header-top">
+                <div class="logo" onclick="navigateTo('inicio')">
+                    <div class="logo-icon"><i class="fas fa-chart-line"></i></div>
+                    <span><span class="accent">SIGMA</span> ANALYTICA</span>
+                </div>
+                <div class="header-actions">
+                    <button class="btn-notification" onclick="navigateTo('analises')">
+                        <i class="fas fa-bell"></i>
+                        <span class="badge">3</span>
+                    </button>
+                    <button class="btn-theme" onclick="toggleTheme()" title="Alternar tema">
+                        <i id="themeIcon" class="fas fa-moon"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ===== PATRIMÔNIO ===== -->
+            <div class="patrimonio-container">
+                <div class="patrimonio-label">Patrimônio total</div>
+                <div class="patrimonio-valor" id="patrimonioValor" onclick="abrirModalEditarPatrimonio()">
+                    R$ <span id="patrimonioTotal">0,00</span>
+                    <span class="edit-icon"><i class="fas fa-pen"></i></span>
+                </div>
+                <div class="patrimonio-variacao" id="patrimonioVariacao">
+                    <i class="fas fa-arrow-up"></i> + R$ 0,00 (0%) Hoje
+                </div>
+                <div class="patrimonio-chart">
+                    <canvas id="patrimonioChart"></canvas>
+                </div>
+                <div class="patrimonio-periodos">
+                    <button class="active" onclick="setPatrimonioPeriodo('1D')">1D</button>
+                    <button onclick="setPatrimonioPeriodo('1M')">1M</button>
+                    <button onclick="setPatrimonioPeriodo('6M')">6M</button>
+                    <button onclick="setPatrimonioPeriodo('1A')">1A</button>
+                    <button onclick="setPatrimonioPeriodo('All')">All</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- ===== CONTENT ===== -->
+        <main class="content" id="content">
+
+            <!-- ============================================================ -->
+            <!-- TAB: INÍCIO -->
+            <!-- ============================================================ -->
+            <section class="tab-content active" id="tab-inicio">
+
+                <!-- ===== MEUS INVESTIMENTOS ===== -->
+                <div class="flex-between" style="margin: 4px 0 3px;">
+                    <h3 style="font-size:12px;font-weight:600;color:var(--text-primary);">Meus investimentos</h3>
+                    <span style="font-size:10px;color:var(--accent);font-weight:500;cursor:pointer;" onclick="navigateTo('carteira')">Ver todos <i class="fas fa-chevron-right" style="font-size:8px;"></i></span>
+                </div>
+
+                <div class="investimentos-grid">
+                    <div class="investimento-card" onclick="navigateTo('mercado')">
+                        <div class="icon acoes"><i class="fas fa-building"></i></div>
+                        <div class="nome">Ações</div>
+                        <div class="valor" id="totalAcoes">R$ 0,00</div>
+                        <div class="variacao"><i class="fas fa-arrow-up"></i> +0%</div>
+                    </div>
+                    <div class="investimento-card" onclick="navigateTo('mercado')">
+                        <div class="icon fiis"><i class="fas fa-home"></i></div>
+                        <div class="nome">Fundos Imobiliários</div>
+                        <div class="valor" id="totalFiis">R$ 0,00</div>
+                        <div class="variacao"><i class="fas fa-arrow-up"></i> +0%</div>
+                    </div>
+                    <div class="investimento-card" onclick="navigateTo('mercado')">
+                        <div class="icon renda-fixa"><i class="fas fa-coins"></i></div>
+                        <div class="nome">Renda Fixa</div>
+                        <div class="valor">R$ 0,00</div>
+                        <div class="variacao"><i class="fas fa-arrow-up"></i> +0%</div>
+                    </div>
+                    <div class="investimento-card" onclick="navigateTo('mercado')">
+                        <div class="icon cripto"><i class="fab fa-bitcoin"></i></div>
+                        <div class="nome">Criptomoedas</div>
+                        <div class="valor">R$ 0,00</div>
+                        <div class="variacao"><i class="fas fa-arrow-up"></i> +0%</div>
+                    </div>
+                </div>
+
+                <!-- ===== DESTAQUES DO MERCADO ===== -->
+                <div class="destaques-header">
+                    <h3>Destaques do mercado</h3>
+                    <span class="ver-mais" onclick="navigateTo('macro')">Ver mais <i class="fas fa-chevron-right" style="font-size:8px;"></i></span>
+                </div>
+
+                <div class="destaques-grid">
+                    <div class="destaque-item" onclick="navigateTo('macro')">
+                        <div class="nome">IBOVESPA</div>
+                        <div class="valor">128.317</div>
+                        <div class="variacao positive"><i class="fas fa-arrow-up"></i> +1,23%</div>
+                    </div>
+                    <div class="destaque-item" onclick="navigateTo('macro')">
+                        <div class="nome">DÓLAR</div>
+                        <div class="valor">R$ 5,18</div>
+                        <div class="variacao negative"><i class="fas fa-arrow-down"></i> -0,35%</div>
+                    </div>
+                    <div class="destaque-item" onclick="navigateTo('macro')">
+                        <div class="nome">OURO</div>
+                        <div class="valor">R$ 364,50</div>
+                        <div class="variacao positive"><i class="fas fa-arrow-up"></i> +0,68%</div>
+                    </div>
+                </div>
+
+                <!-- ===== SUGESTÕES DE COMPRA ===== -->
+                <div class="card" style="border-left: 3px solid var(--success);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px;">
+                        <div style="font-weight:600;font-size:12px;color:var(--text-primary);">
+                            📊 Sugestões de Compra
+                            <span style="font-size:8px;color:var(--text-secondary);font-weight:400;margin-left:4px;">
+                                Top 10
+                            </span>
+                        </div>
+                        <span class="tag tag-success">IA</span>
+                    </div>
+                    <div id="sugestoesContainer" class="sugestoes-grid"></div>
+                </div>
+
+                <!-- ===== MELHORES ATIVOS POR CATEGORIA ===== -->
+                <div class="card" style="border-left: 3px solid var(--accent);">
+                    <div style="font-weight:600;font-size:12px;color:var(--text-primary);margin-bottom:3px;">
+                        🏆 Melhores Ativos por Categoria
+                    </div>
+                    <div id="rankingContainer">
+                        <div class="loading"><div class="spinner"></div> Carregando...</div>
+                    </div>
+                </div>
+
+                <!-- ===== RESULTADO DA ANÁLISE ===== -->
+                <div id="analiseResultado"></div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- TAB: CARTEIRA -->
+            <!-- ============================================================ -->
+            <section class="tab-content" id="tab-carteira">
+                <!-- ===== CARTEIRA DO USUÁRIO ===== -->
+                <div class="card" style="border-left: 3px solid var(--accent);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                        <div style="font-weight:600;font-size:13px;color:var(--text-primary);">
+                            <i class="fas fa-briefcase" style="color:var(--accent);"></i> Minha Carteira
+                        </div>
+                        <button class="btn btn-sm btn-primary" onclick="abrirModalAdicionarAtivo()">
+                            <i class="fas fa-plus"></i> Adicionar
+                        </button>
+                    </div>
+                    <div style="color:var(--text-secondary);font-size:10px;margin-bottom:4px;">
+                        Adicione seus ativos para acompanhar o patrimônio real
+                    </div>
+                    <div id="carteiraAtivosLista" class="carteira-ativos-lista">
+                        <div class="empty-state">
+                            <i class="fas fa-plus-circle"></i>
+                            <div>Nenhum ativo na carteira</div>
+                            <div style="font-size:8px;color:var(--text-tertiary);">Clique em "Adicionar" para começar</div>
+                        </div>
+                    </div>
+
+                    <!-- ===== Resumo da Carteira ===== -->
+                    <div id="carteiraResumo" style="display:none;">
+                        <div class="carteira-resumo-custom">
+                            <div class="item">
+                                <div class="label">Total Investido</div>
+                                <div class="value" id="carteiraTotalInvestido">R$ 0,00</div>
+                            </div>
+                            <div class="item">
+                                <div class="label">Qtd. Ativos</div>
+                                <div class="value" id="carteiraQtdAtivos">0</div>
+                            </div>
+                            <div class="item">
+                                <div class="label">DY Médio</div>
+                                <div class="value" id="carteiraDyMedio">0%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== SUGESTÃO DE CARTEIRA ===== -->
+                <div class="card">
+                    <div style="font-weight:600;font-size:13px;color:var(--text-primary);margin-bottom:3px;">
+                        <i class="fas fa-robot" style="color:var(--accent);"></i> Sugestão da IA
+                    </div>
+                    <div style="color:var(--text-secondary);font-size:10px;margin-bottom:4px;">
+                        Carteira recomendada com base nos melhores ativos
+                    </div>
+
+                    <div class="carteira-perfil">
+                        <button onclick="gerarCarteira('conservador')" id="perfil-conservador">
+                            <i class="fas fa-shield-alt"></i> Conservador
+                        </button>
+                        <button onclick="gerarCarteira('moderado')" id="perfil-moderado" class="active">
+                            <i class="fas fa-balance-scale"></i> Moderado
+                        </button>
+                        <button onclick="gerarCarteira('arrojado')" id="perfil-arrojado">
+                            <i class="fas fa-rocket"></i> Arrojado
+                        </button>
+                    </div>
+
+                    <div id="carteiraResultado">
+                        <div class="loading"><div class="spinner"></div> Gerando...</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- TAB: MERCADO (ANÁLISE) -->
+            <!-- ============================================================ -->
+            <section class="tab-content" id="tab-mercado">
+                <div class="input-group">
+                    <input type="text" id="analiseInput" placeholder="Digite o ticker (ex: PETR4)" autocomplete="off" list="tickerSuggestions" />
+                    <datalist id="tickerSuggestions"></datalist>
+                    <button class="btn btn-primary" onclick="analisarAtivo()">
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+                <div id="analiseHistorico" style="display:flex; flex-wrap:wrap; gap:2px; margin-bottom:3px;"></div>
+                <div id="analiseResultadoMercado"></div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- TAB: ANÁLISES (COMPARAR + FILTROS + NOTÍCIAS) -->
+            <!-- ============================================================ -->
+            <section class="tab-content" id="tab-analises">
+                <!-- COMPARAR -->
+                <div class="card">
+                    <div style="font-weight:600;font-size:12px;color:var(--text-primary);margin-bottom:3px;">
+                        <i class="fas fa-balance-scale" style="color:var(--accent);"></i> Comparar Ativos
+                    </div>
+                    <div class="input-group">
+                        <input type="text" id="compareInput" placeholder="Adicionar ticker" autocomplete="off" list="tickerSuggestions2" />
+                        <datalist id="tickerSuggestions2"></datalist>
+                        <button class="btn btn-primary" onclick="adicionarComparacao()">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                    <div id="compareTags" class="compare-tags"></div>
+                    <button class="btn btn-primary btn-block" onclick="executarComparacao()" id="compareBtn" style="margin-bottom:4px;display:none;">
+                        <i class="fas fa-balance-scale"></i> Comparar
+                    </button>
+                    <div id="compareResultado"></div>
+                </div>
+
+                <!-- FILTROS -->
+                <div class="card">
+                    <div style="font-weight:600;font-size:12px;color:var(--text-primary);margin-bottom:3px;">
+                        <i class="fas fa-sliders-h" style="color:var(--warning);"></i> Filtros
+                    </div>
+                    <div class="filter-group">
+                        <label>Tipo</label>
+                        <div style="display:flex; gap:2px; flex-wrap:wrap;">
+                            <button class="btn btn-sm btn-primary" onclick="setFiltroTipo('acoes')" id="filtroTipoAcoes">📈 Ações</button>
+                            <button class="btn btn-sm btn-secondary" onclick="setFiltroTipo('fiis')" id="filtroTipoFiis">🏢 FIIs</button>
+                            <button class="btn btn-sm btn-secondary" onclick="setFiltroTipo('etfs')" id="filtroTipoEtfs">📊 ETFs</button>
+                        </div>
+                    </div>
+                    <div class="filter-group" id="filtroSetorGroup">
+                        <label>Setor</label>
+                        <select id="filtroSetor"><option value="">Todos</option></select>
+                    </div>
+                    <div class="filter-group" id="filtroSegmentoGroup" style="display:none;">
+                        <label>Segmento</label>
+                        <select id="filtroSegmento"><option value="">Todos</option></select>
+                    </div>
+                    <div class="filter-group">
+                        <label>DY Mínimo: <span id="filtroDyLabel">0</span>%</label>
+                        <input type="range" id="filtroDy" min="0" max="15" step="0.5" value="0" oninput="document.getElementById('filtroDyLabel').textContent=this.value" />
+                    </div>
+                    <div class="filter-group" id="filtroPlGroup">
+                        <label>P/L Máximo: <span id="filtroPlLabel">30</span></label>
+                        <input type="range" id="filtroPl" min="0" max="50" step="0.5" value="30" oninput="document.getElementById('filtroPlLabel').textContent=this.value" />
+                    </div>
+                    <div class="filter-group" id="filtroRoeGroup">
+                        <label>ROE Mínimo: <span id="filtroRoeLabel">0</span>%</label>
+                        <input type="range" id="filtroRoe" min="0" max="40" step="1" value="0" oninput="document.getElementById('filtroRoeLabel').textContent=this.value" />
+                    </div>
+                    <div class="filter-group" id="filtroEndGroup">
+                        <label>Endividamento Máximo: <span id="filtroEndLabel">100</span>%</label>
+                        <input type="range" id="filtroEnd" min="0" max="100" step="5" value="100" oninput="document.getElementById('filtroEndLabel').textContent=this.value" />
+                    </div>
+                    <div class="filter-group" id="filtroVacanciaGroup" style="display:none;">
+                        <label>Vacância Máxima: <span id="filtroVacanciaLabel">10</span>%</label>
+                        <input type="range" id="filtroVacancia" min="0" max="15" step="0.5" value="10" oninput="document.getElementById('filtroVacanciaLabel').textContent=this.value" />
+                    </div>
+                    <div class="filter-group">
+                        <label>Ordenar</label>
+                        <select id="filtroOrdenar">
+                            <option value="dividend_yield">Dividend Yield</option>
+                            <option value="roe">ROE</option>
+                            <option value="pl">P/L</option>
+                            <option value="pvp">P/VP</option>
+                        </select>
+                    </div>
+                    <div style="display:flex; gap:3px; margin-top:3px;">
+                        <button class="btn btn-primary" onclick="aplicarFiltros()" style="flex:2;">
+                            <i class="fas fa-filter"></i> Aplicar
+                        </button>
+                        <button class="btn btn-secondary" onclick="limparFiltros()" style="flex:1;">
+                            <i class="fas fa-undo"></i> Limpar
+                        </button>
+                    </div>
+                    <div id="filtroResultados" class="mt-8"></div>
+                </div>
+
+                <!-- NOTÍCIAS -->
+                <div class="card">
+                    <div style="font-weight:600;font-size:12px;color:var(--text-primary);margin-bottom:3px;">
+                        <i class="fas fa-newspaper" style="color:var(--accent);"></i> Notícias
+                    </div>
+                    <div class="input-group">
+                        <input type="text" id="noticiasInput" placeholder="Buscar por ticker" autocomplete="off" />
+                        <button class="btn btn-primary" onclick="buscarNoticias()">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                    <div id="noticiasCategorias" style="display:flex; flex-wrap:wrap; gap:2px; margin-bottom:3px;"></div>
+                    <div id="noticiasLista"></div>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- TAB: MAIS (CALCULADORA + MACRO + EDUCAÇÃO) -->
+            <!-- ============================================================ -->
+            <section class="tab-content" id="tab-mais">
+
+                <!-- CALCULADORA -->
+                <div class="card">
+                    <div style="font-weight:600;font-size:12px;color:var(--text-primary);margin-bottom:3px;">
+                        <i class="fas fa-calculator" style="color:var(--success);"></i> Calculadora
+                    </div>
+                    <div class="calc-grid">
+                        <div class="calc-field">
+                            <label>💰 Valor Alvo</label>
+                            <input type="number" id="calcValorAlvo" value="100000" step="1000" />
+                            <div class="hint">Quer acumular</div>
+                        </div>
+                        <div class="calc-field">
+                            <label>📈 Valor Inicial</label>
+                            <input type="number" id="calcValorInicial" value="0" step="1000" />
+                            <div class="hint">Já investido</div>
+                        </div>
+                        <div class="calc-field">
+                            <label>📆 Aporte Mensal</label>
+                            <input type="number" id="calcAporteMensal" value="1000" step="100" />
+                            <div class="hint">Por mês</div>
+                        </div>
+                        <div class="calc-field">
+                            <label>📊 Retorno Anual (%)</label>
+                            <input type="number" id="calcRetorno" value="12" step="0.5" />
+                            <div class="hint">Expectativa</div>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary btn-block" onclick="calcularInvestimento()">
+                        <i class="fas fa-play"></i> Calcular
+                    </button>
+                    <div id="calcResultado"></div>
+                </div>
+
+                <div class="card" id="calcGraficoCard" style="display:none;">
+                    <div style="font-weight:600;font-size:11px;color:var(--text-primary);margin-bottom:3px;">
+                        📈 Evolução
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="calcChartCanvas"></canvas>
+                    </div>
+                </div>
+
+                <!-- MACRO -->
+                <div class="card">
+                    <div style="font-weight:600;font-size:12px;color:var(--text-primary);margin-bottom:3px;">
+                        <i class="fas fa-globe-americas" style="color:var(--accent);"></i> Macro
+                    </div>
+                    <div id="macroContent">
+                        <div class="loading"><div class="spinner"></div> Carregando...</div>
+                    </div>
+                </div>
+
+                <!-- EDUCAÇÃO -->
+                <div class="card">
+                    <div style="font-weight:600;font-size:12px;color:var(--text-primary);margin-bottom:3px;">
+                        <i class="fas fa-graduation-cap" style="color:var(--warning);"></i> Educação
+                    </div>
+                    <div id="educacaoContent"></div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- ===== BOTTOM NAV ===== -->
+        <nav class="bottom-nav">
+            <button class="nav-item active" data-tab="inicio" onclick="navigateTo('inicio')">
+                <i class="fas fa-home"></i>
+                Início
+            </button>
+            <button class="nav-item" data-tab="carteira" onclick="navigateTo('carteira')">
+                <i class="fas fa-briefcase"></i>
+                Carteira
+            </button>
+            <button class="nav-item" data-tab="mercado" onclick="navigateTo('mercado')">
+                <i class="fas fa-chart-bar"></i>
+                Mercado
+            </button>
+            <button class="nav-item" data-tab="analises" onclick="navigateTo('analises')">
+                <i class="fas fa-search"></i>
+                Análises
+                <span class="nav-badge">6</span>
+            </button>
+            <button class="nav-item" data-tab="mais" onclick="navigateTo('mais')">
+                <i class="fas fa-ellipsis-h"></i>
+                Mais
+            </button>
+        </nav>
+
+        <!-- ===== MODAL EDITAR PATRIMÔNIO ===== -->
+        <div class="modal-overlay" id="modalEditarPatrimonio">
+            <div class="modal-content">
+                <h3>✏️ Editar Patrimônio</h3>
+                <div class="modal-field">
+                    <label>Patrimônio total (R$)</label>
+                    <input type="number" id="inputPatrimonio" step="0.01" />
+                </div>
+                <div class="modal-actions">
+                    <button class="btn btn-secondary" onclick="fecharModal('modalEditarPatrimonio')">Cancelar</button>
+                    <button class="btn btn-primary" onclick="salvarPatrimonio()">Salvar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== MODAL ADICIONAR ATIVO ===== -->
+        <div class="modal-overlay" id="modalAdicionarAtivo">
+            <div class="modal-content">
+                <h3>📈 Adicionar Ativo</h3>
+                <div class="modal-field">
+                    <label>Ticker</label>
+                    <input type="text" id="inputAtivoTicker" placeholder="Ex: PETR4" autocomplete="off" list="tickerSuggestionsModal" />
+                    <datalist id="tickerSuggestionsModal"></datalist>
+                </div>
+                <div class="modal-field">
+                    <label>Quantidade</label>
+                    <input type="number" id="inputAtivoQuantidade" placeholder="Ex: 100" step="1" min="1" />
+                </div>
+                <div class="modal-field">
+                    <label>Preço médio (R$)</label>
+                    <input type="number" id="inputAtivoPreco" placeholder="Ex: 38,50" step="0.01" />
+                </div>
+                <div class="modal-field">
+                    <label>Tipo</label>
+                    <select id="inputAtivoTipo">
+                        <option value="Ações">📈 Ações</option>
+                        <option value="FIIs">🏢 FIIs</option>
+                        <option value="ETFs">📊 ETFs</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button class="btn btn-secondary" onclick="fecharModal('modalAdicionarAtivo')">Cancelar</button>
+                    <button class="btn btn-primary" onclick="salvarAtivo()">Adicionar</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // ========================================================================
+        //  BASE DE DADOS
+        // ========================================================================
+
+        const BASE_ATIVOS = {
+
+            // AÇÕES
+            'PETR4': { ticker: 'PETR4', nome: 'Petrobras PN', setor: 'Ações', preco: 38.50, pl: 4.2, pvp: 1.8, roe: 28.0,
+                dividend_yield: 11.5, endividamento: 35.0 },
+            'VALE3': { ticker: 'VALE3', nome: 'Vale SA', setor: 'Ações', preco: 61.20, pl: 5.8, pvp: 1.9, roe: 32.0,
+                dividend_yield: 9.8, endividamento: 28.0 },
+            'ITUB4': { ticker: 'ITUB4', nome: 'Itaú Unibanco PN', setor: 'Ações', preco: 33.10, pl: 8.5, pvp: 1.5, roe: 21.0,
+                dividend_yield: 8.2, endividamento: 45.0 },
+            'BBAS3': { ticker: 'BBAS3', nome: 'Banco do Brasil', setor: 'Ações', preco: 28.40, pl: 5.2, pvp: 1.2, roe: 19.5,
+                dividend_yield: 9.2, endividamento: 52.0 },
+            'WEGE3': { ticker: 'WEGE3', nome: 'Weg', setor: 'Ações', preco: 42.30, pl: 22.5, pvp: 5.2, roe: 25.0,
+                dividend_yield: 2.8, endividamento: 18.0 },
+            'ABEV3': { ticker: 'ABEV3', nome: 'Ambev', setor: 'Ações', preco: 14.80, pl: 16.2, pvp: 3.1, roe: 18.5,
+                dividend_yield: 4.2, endividamento: 12.0 },
+            'TAEE11': { ticker: 'TAEE11', nome: 'Taesa Units', setor: 'Ações', preco: 35.80, pl: 10.5, pvp: 1.5, roe: 16.2,
+                dividend_yield: 8.5, endividamento: 42.0 },
+            'EGIE3': { ticker: 'EGIE3', nome: 'Engie Brasil', setor: 'Ações', preco: 43.80, pl: 12.8, pvp: 1.7, roe: 15.2,
+                dividend_yield: 7.5, endividamento: 40.0 },
+            'GGBR4': { ticker: 'GGBR4', nome: 'Gerdau PN', setor: 'Ações', preco: 22.80, pl: 6.8, pvp: 1.2, roe: 18.5,
+                dividend_yield: 8.2, endividamento: 32.0 },
+            'CSNA3': { ticker: 'CSNA3', nome: 'CSN', setor: 'Ações', preco: 14.80, pl: 4.5, pvp: 0.8, roe: 15.8,
+                dividend_yield: 10.5, endividamento: 55.0 },
+            'LREN3': { ticker: 'LREN3', nome: 'Lojas Renner', setor: 'Ações', preco: 18.50, pl: 18.5, pvp: 3.5, roe: 18.2,
+                dividend_yield: 4.5, endividamento: 25.0 },
+            'SUZB3': { ticker: 'SUZB3', nome: 'Suzano', setor: 'Ações', preco: 58.20, pl: 8.5, pvp: 1.8, roe: 22.5,
+                dividend_yield: 6.5, endividamento: 42.0 },
+            'BBSE3': { ticker: 'BBSE3', nome: 'BB Seguridade', setor: 'Ações', preco: 35.80, pl: 9.5, pvp: 2.8, roe: 25.5,
+                dividend_yield: 8.5, endividamento: 15.0 },
+            'PRIO3': { ticker: 'PRIO3', nome: 'PRIO', setor: 'Ações', preco: 38.50, pl: 8.5, pvp: 2.2, roe: 22.5,
+                dividend_yield: 6.5, endividamento: 32.0 },
+
+            // FIIs
+            'HGLG11': { ticker: 'HGLG11', nome: 'CSHG Logística', setor: 'FIIs', preco: 168.50, pl: 12.3, pvp: 1.05,
+                roe: 15.2, dividend_yield: 8.2, endividamento: 15.0, segmento: 'Logística', vacancia: 2.3 },
+            'BTLG11': { ticker: 'BTLG11', nome: 'BTG Logística', setor: 'FIIs', preco: 102.80, pl: 11.5, pvp: 0.98,
+                roe: 14.8, dividend_yield: 8.5, endividamento: 18.0, segmento: 'Logística', vacancia: 1.8 },
+            'BRCR11': { ticker: 'BRCR11', nome: 'BTG Corporate Office', setor: 'FIIs', preco: 82.30, pl: 10.5, pvp: 0.92,
+                roe: 14.8, dividend_yield: 9.5, endividamento: 18.0, segmento: 'Lajes', vacancia: 4.8 },
+            'KNRI11': { ticker: 'KNRI11', nome: 'Kinea Renda', setor: 'FIIs', preco: 118.40, pl: 11.8, pvp: 0.98, roe: 14.5,
+                dividend_yield: 8.9, endividamento: 16.0, segmento: 'Híbrido', vacancia: 3.1 },
+            'MXRF11': { ticker: 'MXRF11', nome: 'Maxi Renda', setor: 'FIIs', preco: 10.75, pl: 9.2, pvp: 1.02, roe: 13.5,
+                dividend_yield: 12.8, endividamento: 8.0, segmento: 'Recebíveis', vacancia: 0 },
+            'HGRE11': { ticker: 'HGRE11', nome: 'CSHG Real Estate', setor: 'FIIs', preco: 135.80, pl: 10.8, pvp: 0.93,
+                roe: 15.5, dividend_yield: 9.2, endividamento: 16.0, segmento: 'Lajes', vacancia: 2.8 },
+            'VISC11': { ticker: 'VISC11', nome: 'Vinci Shopping Centers', setor: 'FIIs', preco: 92.60, pl: 13.5, pvp: 0.88,
+                roe: 12.5, dividend_yield: 7.8, endividamento: 25.0, segmento: 'Shoppings', vacancia: 5.2 },
+
+            // ETFs
+            'IVVB11': { ticker: 'IVVB11', nome: 'S&P 500', setor: 'ETFs', preco: 415.50, pl: 0, pvp: 0, roe: 0,
+                dividend_yield: 0.8, endividamento: 0, taxa: 0.23, perf: 12.3 },
+            'BOVA11': { ticker: 'BOVA11', nome: 'Ibovespa', setor: 'ETFs', preco: 122.80, pl: 0, pvp: 0, roe: 0,
+                dividend_yield: 3.2, endividamento: 0, taxa: 0.30, perf: -2.1 },
+            'SMAL11': { ticker: 'SMAL11', nome: 'Small Caps', setor: 'ETFs', preco: 52.30, pl: 0, pvp: 0, roe: 0,
+                dividend_yield: 2.5, endividamento: 0, taxa: 0.45, perf: -5.8 },
+            'GOLD11': { ticker: 'GOLD11', nome: 'Ouro', setor: 'ETFs', preco: 44.50, pl: 0, pvp: 0, roe: 0, dividend_yield: 0,
+                endividamento: 0, taxa: 0.50, perf: 18.5 }
+        };
+
+        // ========================================================================
+        //  CARTEIRA DO USUÁRIO (LocalStorage)
+        // ========================================================================
+
+        let carteiraUsuario = [];
+
+        function carregarCarteira() {
+            try {
+                const dados = localStorage.getItem('sigmaCarteira');
+                if (dados) {
+                    carteiraUsuario = JSON.parse(dados);
+                }
+            } catch (e) {
+                carteiraUsuario = [];
+            }
+            renderizarCarteira();
+            atualizarPatrimonioPorCarteira();
+        }
+
+        function salvarCarteira() {
+            localStorage.setItem('sigmaCarteira', JSON.stringify(carteiraUsuario));
+            renderizarCarteira();
+            atualizarPatrimonioPorCarteira();
+        }
+
+        function renderizarCarteira() {
+            const container = document.getElementById('carteiraAtivosLista');
+            const resumo = document.getElementById('carteiraResumo');
+
+            if (!container) return;
+
+            if (carteiraUsuario.length === 0) {
+                container.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-plus-circle"></i>
+                            <div>Nenhum ativo na carteira</div>
+                            <div style="font-size:8px;color:var(--text-tertiary);">Clique em "Adicionar" para começar</div>
+                        </div>
+                    `;
+                if (resumo) resumo.style.display = 'none';
+                return;
+            }
+
+            if (resumo) resumo.style.display = 'block';
+
+            let html = '';
+            let totalInvestido = 0;
+            let qtdAtivos = 0;
+            let somaDy = 0;
+
+            carteiraUsuario.forEach((item, index) => {
+                const ativo = getAtivo(item.ticker);
+                const precoAtual = ativo ? ativo.preco : item.precoMedio;
+                const valorTotal = item.quantidade * precoAtual;
+                const valorInvestido = item.quantidade * item.precoMedio;
+                totalInvestido += valorInvestido;
+                qtdAtivos += item.quantidade;
+                if (ativo && ativo.dividend_yield) somaDy += ativo.dividend_yield;
+
+                const dy = ativo ? ativo.dividend_yield : 0;
+                const tipoIcon = item.tipo === 'FIIs' ? '🏢' : item.tipo === 'ETFs' ? '📊' : '📈';
+
+                html += `
+                        <div class="carteira-ativo-item-custom">
+                            <div class="info">
+                                <div class="ticker">${tipoIcon} ${item.ticker}</div>
+                                <div class="nome">${ativo ? ativo.nome : item.ticker}</div>
+                                <div class="detalhes">
+                                    ${item.quantidade} un. • R$ ${item.precoMedio.toFixed(2)}
+                                    ${dy > 0 ? `• DY ${dy}%` : ''}
+                                </div>
+                            </div>
+                            <div class="valor-total">
+                                <div class="total">R$ ${valorTotal.toFixed(2)}</div>
+                                <div class="preco">${item.tipo}</div>
+                            </div>
+                            <button class="remove-btn" onclick="removerAtivoCarteira(${index})" title="Remover">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </div>
+                    `;
+            });
+
+            container.innerHTML = html;
+
+            document.getElementById('carteiraTotalInvestido').textContent = `R$ ${totalInvestido.toFixed(2)}`;
+            document.getElementById('carteiraQtdAtivos').textContent = qtdAtivos;
+            document.getElementById('carteiraDyMedio').textContent = carteiraUsuario.length > 0 ?
+                `${(somaDy / carteiraUsuario.length).toFixed(1)}%` :
+                '0%';
+        }
+
+        function removerAtivoCarteira(index) {
+            if (confirm('Remover este ativo da carteira?')) {
+                carteiraUsuario.splice(index, 1);
+                salvarCarteira();
+                atualizarPatrimonioPorCarteira();
+            }
+        }
+
+        function atualizarPatrimonioPorCarteira() {
+            let total = 0;
+            let totalAcoes = 0;
+            let totalFiis = 0;
+
+            carteiraUsuario.forEach(item => {
+                const ativo = getAtivo(item.ticker);
+                const preco = ativo ? ativo.preco : item.precoMedio;
+                const valor = item.quantidade * preco;
+                total += valor;
+
+                if (item.tipo === 'Ações') totalAcoes += valor;
+                else if (item.tipo === 'FIIs') totalFiis += valor;
+            });
+
+            const patrimonioEl = document.getElementById('patrimonioTotal');
+            if (patrimonioEl) {
+                patrimonioEl.textContent = total > 0 ? total.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, '.') : '0,00';
+            }
+
+            const totalAcoesEl = document.getElementById('totalAcoes');
+            const totalFiisEl = document.getElementById('totalFiis');
+
+            if (totalAcoesEl) totalAcoesEl.textContent = totalAcoes > 0 ?
+                `R$ ${totalAcoes.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, '.')}` :
+                'R$ 0,00';
+            if (totalFiisEl) totalFiisEl.textContent = totalFiis > 0 ?
+                `R$ ${totalFiis.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, '.')}` :
+                'R$ 0,00';
+
+            // Atualizar variação (simulada)
+            const variacaoEl = document.getElementById('patrimonioVariacao');
+            if (total > 0) {
+                const variacao = (Math.random() * 0.05 + 0.01);
+                const sinal = Math.random() > 0.4 ? '+' : '-';
+                const valorVariacao = total * variacao;
+                const percentual = variacao * 100;
+                variacaoEl.innerHTML =
+                    `<i class="fas fa-arrow-${sinal === '+' ? 'up' : 'down'}"></i> ${sinal} R$ ${valorVariacao.toFixed(2)} (${percentual.toFixed(2)}%) Hoje`;
+                variacaoEl.className = `patrimonio-variacao ${sinal === '-' ? 'negative' : ''}`;
+            } else {
+                variacaoEl.innerHTML = `<i class="fas fa-arrow-up"></i> + R$ 0,00 (0%) Hoje`;
+                variacaoEl.className = 'patrimonio-variacao';
+            }
+
+            renderPatrimonioChart();
+        }
+
+        // ========================================================================
+        //  MACRO
+        // ========================================================================
+
+        const MACRO_DADOS = {
+            selic: 13.75,
+            cdi: 13.65,
+            ipca: 5.8,
+            igpm: 6.2,
+            pib_anual: 1.8,
+            dolar_comercial: 5.18,
+            ibovespa: 128317.34,
+            ouro: 364.50,
+            data_atualizacao: new Date().toISOString()
+        };
+
+        // ========================================================================
+        //  NOTÍCIAS
+        // ========================================================================
+
+        const NOTICIAS_MOCK = [
+            { titulo: 'Ibovespa fecha em alta com expectativa de reforma tributária',
+                resumo: 'O Ibovespa subiu 1,2% nesta segunda-feira.',
+                fonte: 'InfoMoney', categoria: 'Mercados', data: new Date().toISOString(), link: '#' },
+            { titulo: 'Petrobras anuncia reajuste nos preços dos combustíveis',
+                resumo: 'A Petrobras anunciou reajuste de 3,5% nos preços.',
+                fonte: 'Valor Econômico', categoria: 'Mercados', data: new Date().toISOString(), link: '#' },
+            { titulo: 'Selic deve permanecer em 13,75% até final do ano',
+                resumo: 'Boletim Focus mantém expectativa da Selic em 13,75%.',
+                fonte: 'InfoMoney', categoria: 'Economia', data: new Date().toISOString(), link: '#' },
+            { titulo: 'Vale projeta produção recorde de minério de ferro',
+                resumo: 'Vale anunciou projeção de produção recorde.',
+                fonte: 'Valor Econômico', categoria: 'Mercados', data: new Date().toISOString(), link: '#' },
+            { titulo: 'FIIs de logística têm melhor performance do ano',
+                resumo: 'Fundos Imobiliários de logística acumulam alta de 12,5%.',
+                fonte: 'Exame', categoria: 'Fundos', data: new Date().toISOString(), link: '#' }
+        ];
+
+        // ========================================================================
+        //  EDUCAÇÃO
+        // ========================================================================
+
+        const EDUCACAO_DADOS = [{
+            id: 'pl',
+            titulo: '📖 O que é P/L',
+            conteudo: 'O P/L mostra quantos anos o investidor levaria para recuperar o investimento apenas com os lucros.\n\n📊 Interpretação:\n• P/L < 10: Barata\n• P/L 10-15: Razoável\n• P/L > 20: Cara',
+            fonte: 'InfoMoney'
+        }, {
+            id: 'fii',
+            titulo: '🏢 Como avaliar FIIs',
+            conteudo: 'Indicadores-chave para FIIs:\n\n1. DY: Renda mensal. >8% é bom.\n2. P/VP: Ideal abaixo de 1.0\n3. Vacância: Quanto menor, melhor (<5%)',
+            fonte: 'Exame'
+        }, {
+            id: 'macro',
+            titulo: '📊 Impacto da macroeconomia',
+            conteudo: '🔴 Selic alta (>12%): Favorece renda fixa e FIIs de recebíveis\n🟢 Selic baixa (<8%): Favorece ações e FIIs de tijolo',
+            fonte: 'Valor Econômico'
+        }];
+
+        // ========================================================================
+        //  GLOSSÁRIO
+        // ========================================================================
+
+        const GLOSSARIO = {
+            'P/L': 'Preço sobre Lucro. Indica quantos anos para recuperar o investimento.',
+            'P/VP': 'Preço sobre Valor Patrimonial. Compara preço com valor contábil.',
+            'ROE': 'Retorno sobre Patrimônio. Mede a eficiência da empresa.',
+            'Dividend Yield': 'Rendimento de Dividendos. Percentual distribuído.',
+            'Endividamento': 'Relação entre dívidas e patrimônio. Quanto menor, melhor.',
+            'FII': 'Fundo de Investimento Imobiliário. Investe em imóveis e distribui renda mensal.',
+            'ETF': 'Exchange Traded Fund. Fundo que replica um índice.',
+            'Vacância': 'Percentual de imóveis desocupados em um FII.'
+        };
+
+        // ========================================================================
+        //  ESTADO GLOBAL
+        // ========================================================================
+
+        let currentTheme = 'dark';
+        let compareList = [];
+        let analiseHistorico = [];
+        let chartInstance = null;
+        let calcChartInstance = null;
+        let patrimonioChartInstance = null;
+        let filtroTipo = 'acoes';
+        let eduAberto = null;
+        let perfilAtivo = 'moderado';
+
+        // ========================================================================
+        //  TEMA
+        // ========================================================================
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('themeIcon');
+            if (currentTheme === 'dark') {
+                html.setAttribute('data-theme', 'light');
+                currentTheme = 'light';
+                icon.className = 'fas fa-sun';
+            } else {
+                html.removeAttribute('data-theme');
+                currentTheme = 'dark';
+                icon.className = 'fas fa-moon';
+            }
+            setTimeout(() => {
+                renderPatrimonioChart();
+                if (window.chartRendered) {
+                    window.chartRendered = false;
+                    const tickerEl = document.querySelector('.result-ticker');
+                    if (tickerEl) {
+                        const ticker = tickerEl.textContent;
+                        const hist = gerarHistoricoPreco(ticker, 90);
+                        renderizarGrafico(hist);
+                    }
+                }
+            }, 100);
+        }
+
+        // ========================================================================
+        //  NAVEGAÇÃO
+        // ========================================================================
+
+        function navigateTo(tab) {
+            document.querySelectorAll('.bottom-nav .nav-item').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+            const navBtn = document.querySelector(`.bottom-nav .nav-item[data-tab="${tab}"]`);
+            const content = document.getElementById(`tab-${tab}`);
+            if (navBtn) navBtn.classList.add('active');
+            if (content) content.classList.add('active');
+
+            if (tab === 'macro') carregarMacro();
+            if (tab === 'educacao') carregarEducacao();
+            if (tab === 'noticias') carregarNoticias();
+            if (tab === 'carteira') {
+                gerarCarteira(perfilAtivo);
+                carregarCarteira();
+            }
+            if (tab === 'filtros') setFiltroTipo(filtroTipo);
+            if (tab === 'calculadora') calcularInvestimento();
+            if (tab === 'inicio' || tab === 'mercado') {
+                carregarSugestoes();
+                carregarRankings();
+            }
+            if (tab === 'mercado') {
+                document.getElementById('analiseResultadoMercado').innerHTML = '';
+            }
+        }
+
+        // ========================================================================
+        //  UTILITÁRIOS
+        // ========================================================================
+
+        function getAtivo(ticker) { return BASE_ATIVOS[ticker.toUpperCase()] || null; }
+
+        function getTickerList() { return Object.keys(BASE_ATIVOS); }
+
+        function getAcoes() { return Object.values(BASE_ATIVOS).filter(a => a.setor === 'Ações'); }
+
+        function getFiis() { return Object.values(BASE_ATIVOS).filter(a => a.setor === 'FIIs'); }
+
+        function getEtfs() { return Object.values(BASE_ATIVOS).filter(a => a.setor === 'ETFs'); }
+
+        function getSetores() {
+            const s = new Set();
+            getAcoes().forEach(a => { if (a.setor && a.setor !== 'FIIs' && a.setor !== 'ETFs') s.add(a.setor); });
+            return Array.from(s).sort();
+        }
+
+        function getSegmentos() {
+            const s = new Set();
+            getFiis().forEach(a => { if (a.segmento) s.add(a.segmento); });
+            return Array.from(s).sort();
+        }
+
+        function formatDate(d) {
+            if (!d) return '';
+            try {
+                const dt = new Date(d);
+                const diff = Math.floor((Date.now() - dt.getTime()) / (1000 * 60));
+                if (diff < 60) return `${diff} min`;
+                if (diff < 1440) return `${Math.floor(diff / 60)}h`;
+                return dt.toLocaleDateString('pt-BR');
+            } catch { return ''; }
+        }
+
+        function interpretarPL(v) {
+            if (v < 5) return 'Muito baixo. Pode indicar subavaliação ou riscos.';
+            if (v < 10) return 'Baixo. Empresa pode estar subavaliada.';
+            if (v < 15) return 'Médio. Valuation razoável.';
+            if (v < 20) return 'Elevado. Mercado espera crescimento.';
+            return 'Muito elevado. Pode estar supervalorizada.';
+        }
+
+        function interpretarPVP(v) {
+            if (v < 0.8) return 'Muito baixo. Preço abaixo do valor patrimonial.';
+            if (v < 1.2) return 'Próximo de 1. Preço alinhado com valor contábil.';
+            if (v < 2) return 'Moderado. Mercado atribui prêmio.';
+            return 'Elevado. Forte valorização intangível.';
+        }
+
+        function interpretarROE(v) {
+            if (v > 25) return 'Excelente. Empresa altamente eficiente.';
+            if (v > 20) return 'Muito bom. Boa capacidade de gerar lucros.';
+            if (v > 15) return 'Razoável. Eficiência adequada.';
+            if (v > 10) return 'Abaixo do ideal. Empresa com desafios.';
+            return 'Baixo. Dificuldades de rentabilidade.';
+        }
+
+        function interpretarDY(v) {
+            if (v > 10) return 'Muito alto. Ótimo para renda passiva.';
+            if (v > 6) return 'Alto. Boa distribuição de dividendos.';
+            if (v > 3) return 'Moderado. Empresa reinveste parte dos lucros.';
+            return 'Baixo. Empresa com foco em crescimento.';
+        }
+
+        function interpretarEnd(v) {
+            if (v < 30) return 'Baixo. Estrutura financeira sólida.';
+            if (v < 50) return 'Moderado. Alavancagem controlada.';
+            if (v < 70) return 'Elevado. Risco financeiro significativo.';
+            return 'Muito alto. Situação de alerta.';
+        }
+
+        function getMetricColor(key, valor, media) {
+            if (!media) return 'var(--text-primary)';
+            const diff = ((valor - media) / media) * 100;
+            const melhorMaior = ['ROE', 'dividend_yield'];
+            const melhorMenor = ['pl', 'pvp', 'endividamento'];
+            const isMelhor = (melhorMaior.includes(key) && diff > 0) || (melhorMenor.includes(key) && diff < 0);
+            return isMelhor ? 'var(--success)' : 'var(--danger)';
+        }
+
+        function gerarHistoricoPreco(ticker, dias = 90) {
+            const ativo = getAtivo(ticker);
+            if (!ativo) return [];
+            const precoBase = ativo.preco || 50;
+            const dados = [];
+            let preco = precoBase * 0.7;
+            for (let i = 0; i < dias; i++) {
+                const variacao = (Math.random() - 0.48) * 0.03;
+                preco = Math.max(0.5, preco * (1 + variacao));
+                const data = new Date();
+                data.setDate(data.getDate() - (dias - i));
+                dados.push({
+                    data: data.toISOString().split('T')[0],
+                    preco: Math.round(preco * 100) / 100,
+                    volume: Math.floor(Math.random() * 900000 + 100000)
+                });
+            }
+            if (dados.length > 0) dados[dados.length - 1].preco = precoBase;
+            return dados;
+        }
+
+        // ========================================================================
+        //  CALCULAR SCORE
+        // ========================================================================
+
+        function calcularScore(ativo) {
+            let score = 0;
+            let detalhes = [];
+
+            if (ativo.roe >= 25) { score += 25;
+                detalhes.push('ROE excelente'); } else if (ativo.roe >= 20) { score += 20;
+                detalhes.push('ROE muito bom'); } else if (ativo.roe >= 15) { score += 15;
+                detalhes.push('ROE bom'); } else if (ativo.roe >= 10) { score += 10;
+                detalhes.push('ROE regular'); } else { score += 5;
+                detalhes.push('ROE baixo'); }
+
+            if (ativo.dividend_yield >= 10) { score += 25;
+                detalhes.push('DY excelente'); } else if (ativo.dividend_yield >= 7) { score += 20;
+                detalhes.push('DY muito bom'); } else if (ativo.dividend_yield >= 4) { score += 15;
+                detalhes.push('DY bom'); } else if (ativo.dividend_yield >= 2) { score += 10;
+                detalhes.push('DY regular'); } else { score += 5;
+                detalhes.push('DY baixo'); }
+
+            if (ativo.pl > 0 && ativo.pl < 10) { score += 25;
+                detalhes.push('P/L atrativo'); } else if (ativo.pl >= 10 && ativo.pl < 15) { score += 20;
+                detalhes.push('P/L razoável'); } else if (ativo.pl >= 15 && ativo.pl < 20) { score += 15;
+                detalhes.push('P/L elevado'); } else if (ativo.pl >= 20) { score += 10;
+                detalhes.push('P/L muito elevado'); } else { score += 15;
+                detalhes.push('P/L N/A'); }
+
+            if (ativo.endividamento < 30) { score += 25;
+                detalhes.push('Endividamento baixo'); } else if (ativo.endividamento < 50) { score += 20;
+                detalhes.push('Endividamento moderado'); } else if (ativo.endividamento < 70) { score += 15;
+                detalhes.push('Endividamento elevado'); } else { score += 10;
+                detalhes.push('Endividamento alto'); }
+
+            if (ativo.setor === 'FIIs' && ativo.vacancia < 3) { score += 5;
+                detalhes.push('Vacância baixa'); }
+
+            if (MACRO_DADOS.selic > 12) {
+                if (['Ações'].includes(ativo.setor) && ['Energia', 'Bancos', 'Seguros'].includes(ativo.setor)) {
+                    score += 5;
+                    detalhes.push('Setor defensivo p/ juros altos');
+                }
+                if (ativo.setor === 'FIIs' && ativo.segmento === 'Recebíveis') { score += 5;
+                    detalhes.push('FII de papel beneficia juros altos'); }
+            }
+
+            return { score: Math.min(score, 100), detalhes: detalhes };
+        }
+
+        // ========================================================================
+        //  PATRIMÔNIO CHART
+        // ========================================================================
+
+        function renderPatrimonioChart() {
+            const canvas = document.getElementById('patrimonioChart');
+            if (!canvas) return;
+
+            if (patrimonioChartInstance) {
+                patrimonioChartInstance.destroy();
+                patrimonioChartInstance = null;
+            }
+
+            const ctx = canvas.getContext('2d');
+            const isDark = currentTheme === 'dark';
+            const textColor = isDark ? '#94a3b8' : '#6b7280';
+
+            const dados = [];
+            let valor = 10000;
+            for (let i = 0; i < 30; i++) {
+                const variacao = (Math.random() - 0.45) * 0.015;
+                valor = valor * (1 + variacao);
+                dados.push(Math.round(valor));
+            }
+            // Último valor = patrimônio atual
+            const patrimAtual = parseFloat(document.getElementById('patrimonioTotal').textContent.replace(/\./g, '').replace(
+                ',', '.')) || 0;
+            if (patrimAtual > 0) {
+                dados[dados.length - 1] = Math.round(patrimAtual);
+            } else {
+                dados[dados.length - 1] = Math.round(valor);
+            }
+
+            const gradiente = ctx.createLinearGradient(0, 0, 0, 36);
+            gradiente.addColorStop(0, 'rgba(79, 70, 229, 0.3)');
+            gradiente.addColorStop(1, 'rgba(79, 70, 229, 0)');
+
+            patrimonioChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: dados.map((_, i) => i + 1),
+                    datasets: [{
+                        data: dados,
+                        borderColor: '#4f46e5',
+                        backgroundColor: gradiente,
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 0,
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false }, tooltip: { enabled: false } },
+                    scales: {
+                        x: { display: false },
+                        y: { display: false, min: Math.min(...dados) * 0.95, max: Math.max(...dados) * 1.05 }
+                    }
+                }
+            });
+        }
+
+        function setPatrimonioPeriodo(periodo) {
+            document.querySelectorAll('.patrimonio-periodos button').forEach(b => b.classList.remove('active'));
+            const btns = document.querySelectorAll('.patrimonio-periodos button');
+            btns.forEach(b => { if (b.textContent === periodo) b.classList.add('active'); });
+            renderPatrimonioChart();
+        }
+
+        // ========================================================================
+        //  MODAIS
+        // ========================================================================
+
+        function abrirModalEditarPatrimonio() {
+            const modal = document.getElementById('modalEditarPatrimonio');
+            const input = document.getElementById('inputPatrimonio');
+            const valorAtual = document.getElementById('patrimonioTotal').textContent.replace(/\./g, '').replace(',', '.');
+            input.value = parseFloat(valorAtual) || 0;
+            modal.classList.add('active');
+        }
+
+        function salvarPatrimonio() {
+            const input = document.getElementById('inputPatrimonio');
+            const valor = parseFloat(input.value);
+            if (isNaN(valor) || valor < 0) {
+                alert('Digite um valor válido');
+                return;
+            }
+            // Salvar como valor manual (sobrescreve cálculo da carteira)
+            // Na verdade, vamos apenas atualizar o display
+            document.getElementById('patrimonioTotal').textContent = valor.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+            fecharModal('modalEditarPatrimonio');
+            renderPatrimonioChart();
+        }
+
+        function abrirModalAdicionarAtivo() {
+            const modal = document.getElementById('modalAdicionarAtivo');
+            document.getElementById('inputAtivoTicker').value = '';
+            document.getElementById('inputAtivoQuantidade').value = '';
+            document.getElementById('inputAtivoPreco').value = '';
+            modal.classList.add('active');
+
+            const datalist = document.getElementById('tickerSuggestionsModal');
+            const tickers = Object.keys(BASE_ATIVOS).sort();
+            datalist.innerHTML = tickers.map(t => `<option value="${t}">${t} - ${BASE_ATIVOS[t].nome}</option>`).join('');
+        }
+
+        function salvarAtivo() {
+            const ticker = document.getElementById('inputAtivoTicker').value.toUpperCase().trim();
+            const quantidade = parseInt(document.getElementById('inputAtivoQuantidade').value);
+            const precoMedio = parseFloat(document.getElementById('inputAtivoPreco').value.replace(',', '.'));
+            const tipo = document.getElementById('inputAtivoTipo').value;
+
+            if (!ticker) { alert('Digite o ticker do ativo'); return; }
+            if (isNaN(quantidade) || quantidade <= 0) { alert('Digite uma quantidade válida'); return; }
+            if (isNaN(precoMedio) || precoMedio <= 0) { alert('Digite um preço médio válido'); return; }
+
+            const ativo = getAtivo(ticker);
+            if (!ativo) {
+                carteiraUsuario.push({
+                    ticker: ticker,
+                    tipo: tipo,
+                    quantidade: quantidade,
+                    precoMedio: precoMedio
+                });
+            } else {
+                const existente = carteiraUsuario.findIndex(a => a.ticker === ticker);
+                if (existente >= 0) {
+                    if (confirm(`Ativo ${ticker} já está na carteira. Deseja atualizar?`)) {
+                        const totalQtd = carteiraUsuario[existente].quantidade + quantidade;
+                        const totalValor = carteiraUsuario[existente].quantidade * carteiraUsuario[existente].precoMedio +
+                            quantidade * precoMedio;
+                        carteiraUsuario[existente] = {
+                            ...carteiraUsuario[existente],
+                            quantidade: totalQtd,
+                            precoMedio: totalValor / totalQtd
+                        };
+                    }
+                } else {
+                    carteiraUsuario.push({
+                        ticker: ticker,
+                        tipo: ativo.setor,
+                        quantidade: quantidade,
+                        precoMedio: precoMedio
+                    });
+                }
+            }
+
+            salvarCarteira();
+            fecharModal('modalAdicionarAtivo');
+        }
+
+        function fecharModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        document.querySelectorAll('.modal-overlay').forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.remove('active');
+                }
+            });
+        });
+
+        // ========================================================================
+        //  SUGESTÕES
+        // ========================================================================
+
+        function carregarSugestoes() {
+            const container = document.getElementById('sugestoesContainer');
+            if (!container) return;
+
+            const todos = Object.values(BASE_ATIVOS);
+            const comScore = todos.map(a => {
+                const { score } = calcularScore(a);
+                return { ...a, score };
+            });
+            comScore.sort((a, b) => b.score - a.score);
+            const top10 = comScore.slice(0, 10);
+
+            if (top10.length === 0) {
+                container.innerHTML = '<div class="empty-state">Nenhuma sugestão</div>';
+                return;
+            }
+
+            container.innerHTML = top10.map(a => {
+                const tipoIcon = a.setor === 'FIIs' ? '🏢' : a.setor === 'ETFs' ? '📊' : '📈';
+                const corScore = a.score >= 80 ? 'var(--success)' : a.score >= 60 ? 'var(--warning)' : 'var(--danger)';
+                return `
+                        <div class="sugestao-item" onclick="document.getElementById('analiseInput').value='${a.ticker}';navigateTo('mercado');analisarAtivo();">
+                            <div>
+                                <span class="ticker">${tipoIcon} ${a.ticker}</span>
+                                <div class="nome">${a.nome || ''}</div>
+                            </div>
+                            <div class="info">
+                                <div class="score" style="color:${corScore};">${a.score}</div>
+                                <div class="dy">DY ${a.dividend_yield}%</div>
+                            </div>
+                        </div>
+                    `;
+            }).join('');
+        }
+
+        // ========================================================================
+        //  RANKINGS
+        // ========================================================================
+
+        function carregarRankings() {
+            const container = document.getElementById('rankingContainer');
+            if (!container) return;
+
+            const categorias = [
+                { nome: '📈 Ações', filtro: getAcoes() },
+                { nome: '🏢 FIIs', filtro: getFiis() },
+                { nome: '📊 ETFs', filtro: getEtfs() }
+            ];
+
+            let html = '';
+
+            categorias.forEach(cat => {
+                const comScore = cat.filtro.map(a => {
+                    const { score } = calcularScore(a);
+                    return { ...a, score };
+                });
+                comScore.sort((a, b) => b.score - a.score);
+                const top5 = comScore.slice(0, 5);
+
+                if (top5.length === 0) {
+                    html += `
+                            <div class="ranking-categoria">
+                                <div class="header"><span>${cat.nome}</span><span>Nenhum</span></div>
+                            </div>
+                        `;
+                    return;
+                }
+
+                html += `
+                        <div class="ranking-categoria">
+                            <div class="header">
+                                <span>${cat.nome}</span>
+                                <span style="font-size:7px;">Score • DY</span>
+                            </div>
+                            ${top5.map((a, i) => {
+                                const medalha = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i+1}.`;
+                                const corScore = a.score >= 80 ? 'var(--success)' : a.score >= 60 ? 'var(--warning)' : 'var(--danger)';
+                                return `
+                                    <div class="ranking-item" onclick="document.getElementById('analiseInput').value='${a.ticker}';navigateTo('mercado');analisarAtivo();">
+                                        <div style="display:flex;align-items:center;gap:3px;">
+                                            <span class="pos">${medalha}</span>
+                                            <span class="ticker">${a.ticker}</span>
+                                            <span class="nome">${a.nome || ''}</span>
+                                        </div>
+                                        <div style="display:flex;gap:3px;align-items:center;">
+                                            <span style="font-size:9px;font-weight:600;color:${corScore};">${a.score}</span>
+                                            <span style="font-size:7px;color:var(--text-tertiary);">${a.dividend_yield}%</span>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        // ========================================================================
+        //  CARTEIRA IA
+        // ========================================================================
+
+        function gerarCarteira(perfil) {
+            perfilAtivo = perfil;
+            document.querySelectorAll('.carteira-perfil button').forEach(b => b.classList.remove('active'));
+            const btn = document.getElementById(`perfil-${perfil}`);
+            if (btn) btn.classList.add('active');
+
+            const container = document.getElementById('carteiraResultado');
+            container.innerHTML = '<div class="loading"><div class="spinner"></div> Gerando...</div>';
+
+            setTimeout(() => {
+                const todosAtivos = Object.values(BASE_ATIVOS);
+                const ativosComScore = todosAtivos.map(a => {
+                    const { score } = calcularScore(a);
+                    return { ...a, score };
+                });
+                ativosComScore.sort((a, b) => b.score - a.score);
+
+                let selecionados = [];
+
+                if (perfil === 'conservador') {
+                    selecionados = ativosComScore
+                        .filter(a => a.dividend_yield >= 6 && a.endividamento < 50 && (a.setor === 'FIIs' || a.setor ===
+                            'Ações'))
+                        .slice(0, 10);
+                } else if (perfil === 'arrojado') {
+                    selecionados = ativosComScore
+                        .filter(a => a.roe >= 18 && a.setor !== 'FIIs')
+                        .slice(0, 12);
+                } else {
+                    selecionados = ativosComScore.filter(a => a.score >= 60).slice(0, 12);
+                    const fiis = ativosComScore.filter(a => a.setor === 'FIIs' && a.score >= 60).slice(0, 3);
+                    const etfs = ativosComScore.filter(a => a.setor === 'ETFs' && a.score >= 50).slice(0, 2);
+                    const acoes = selecionados.filter(a => a.setor === 'Ações');
+                    selecionados = [...acoes.slice(0, 7), ...fiis, ...etfs];
+                }
+
+                if (selecionados.length < 4) selecionados = ativosComScore.slice(0, 8);
+
+                const totalScore = selecionados.reduce((sum, a) => sum + a.score, 0);
+                const pesos = selecionados.map(a => ({
+                    ...a,
+                    peso: totalScore > 0 ? (a.score / totalScore * 100) : (100 / selecionados.length)
+                }));
+
+                let somaPesos = pesos.reduce((s, p) => s + p.peso, 0);
+                if (somaPesos > 0) pesos.forEach(p => p.peso = p.peso / somaPesos * 100);
+
+                const dyMedio = pesos.reduce((s, p) => s + (p.dividend_yield * p.peso / 100), 0);
+                const roeMedio = pesos.reduce((s, p) => s + (p.roe * p.peso / 100), 0);
+                const plMedio = pesos.reduce((s, p) => s + (p.pl * p.peso / 100), 0);
+                const endMedio = pesos.reduce((s, p) => s + (p.endividamento * p.peso / 100), 0);
+                const scoreMedio = pesos.reduce((s, p) => s + (p.score * p.peso / 100), 0);
+
+                let classificacao = '';
+                let recomendacao = '';
+                if (scoreMedio >= 80) { classificacao = '🟢 Excelente';
+                    recomendacao = 'Ativos de alta qualidade. Mantenha.'; } else if (scoreMedio >= 65) { classificacao =
+                        '🟡 Boa';
+                    recomendacao = 'Equilibrada. Rebalanceie a cada 6 meses.'; } else { classificacao = '🔴 Regular';
+                    recomendacao = 'Avalie substituir alguns ativos.'; }
+
+                const acoesSel = pesos.filter(a => a.setor === 'Ações');
+                const fiisSel = pesos.filter(a => a.setor === 'FIIs');
+                const etfsSel = pesos.filter(a => a.setor === 'ETFs');
+
+                const pesoAcoes = acoesSel.reduce((s, p) => s + p.peso, 0);
+                const pesoFiis = fiisSel.reduce((s, p) => s + p.peso, 0);
+                const pesoEtfs = etfsSel.reduce((s, p) => s + p.peso, 0);
+
+                let html =
+                    `
+                        <div class="carteira-resultado">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px;">
+                                <span style="font-weight:600;font-size:11px;color:var(--text-primary);">
+                                    Carteira ${perfil.charAt(0).toUpperCase()+perfil.slice(1)}
+                                </span>
+                                <span style="font-size:10px;font-weight:600;color:${scoreMedio>=70?'var(--success)':'var(--warning)'};">
+                                    Score: ${scoreMedio.toFixed(0)}/100
+                                </span>
+                            </div>
+
+                            <div class="carteira-alocacao">
+                                <div class="carteira-alocacao-item">
+                                    <div class="label">📈 Ações</div>
+                                    <div class="value" style="color:var(--accent);">${pesoAcoes.toFixed(0)}%</div>
+                                    <div class="sub">${acoesSel.length}</div>
+                                </div>
+                                <div class="carteira-alocacao-item">
+                                    <div class="label">🏢 FIIs</div>
+                                    <div class="value" style="color:var(--success);">${pesoFiis.toFixed(0)}%</div>
+                                    <div class="sub">${fiisSel.length}</div>
+                                </div>
+                                <div class="carteira-alocacao-item">
+                                    <div class="label">📊 ETFs</div>
+                                    <div class="value" style="color:var(--warning);">${pesoEtfs.toFixed(0)}%</div>
+                                    <div class="sub">${etfsSel.length}</div>
+                                </div>
+                            </div>
+
+                            <div style="font-weight:600;font-size:10px;color:var(--text-primary);margin:3px 0 2px;">🏆 Ativos</div>
+                            <div class="carteira-ativos">
+                                ${pesos.map((a, i) => {
+                                    const cores = ['#4f46e5','#22c55e','#eab308','#8b5cf6','#ef4444','#06b6d4','#f472b6','#14b8a6','#f97316','#6366f1'];
+                                    const cor = cores[i % cores.length];
+                                    const tipoIcon = a.setor === 'FIIs' ? '🏢' : a.setor === 'ETFs' ? '📊' : '📈';
+                                    return `
+                                        <div class="carteira-ativo-item" style="padding:2px 0;">
+                                            <div>
+                                                <span class="ticker">${tipoIcon} ${a.ticker}</span>
+                                                <span class="nome">${a.nome || ''}</span>
+                                            </div>
+                                            <div style="text-align:right;">
+                                                <div class="peso" style="color:${cor};">${a.peso.toFixed(1)}%</div>
+                                                <div style="font-size:7px;color:var(--text-tertiary);">DY ${a.dividend_yield}%</div>
+                                            </div>
+                                        </div>
+                                        <div class="barra-progresso">
+                                            <div class="fill" style="width:${a.peso}%;background:${cor};"></div>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+
+                            <div class="carteira-resumo">
+                                <div class="carteira-resumo-item">
+                                    <div class="label">DY</div>
+                                    <div class="value" style="color:var(--success);">${dyMedio.toFixed(1)}%</div>
+                                </div>
+                                <div class="carteira-resumo-item">
+                                    <div class="label">ROE</div>
+                                    <div class="value" style="color:var(--accent);">${roeMedio.toFixed(1)}%</div>
+                                </div>
+                                <div class="carteira-resumo-item">
+                                    <div class="label">P/L</div>
+                                    <div class="value" style="color:var(--warning);">${plMedio.toFixed(1)}</div>
+                                </div>
+                                <div class="carteira-resumo-item">
+                                    <div class="label">Endivid.</div>
+                                    <div class="value" style="color:${endMedio<40?'var(--success)':'var(--danger)'};">${endMedio.toFixed(1)}%</div>
+                                </div>
+                            </div>
+
+                            <div style="margin-top:3px;padding:5px;background:var(--bg-input);border-radius:4px;border-left:3px solid ${scoreMedio>=70?'var(--success)':'var(--warning)'};">
+                                <div style="font-weight:600;font-size:10px;color:var(--text-primary);">${classificacao}</div>
+                                <div style="font-size:9px;color:var(--text-secondary);">${recomendacao}</div>
+                            </div>
+                        </div>
+                    `;
+
+                container.innerHTML = html;
+            }, 400);
+        }
+
+        // ========================================================================
+        //  CALCULADORA
+        // ========================================================================
+
+        function calcularInvestimento() {
+            const valorAlvo = parseFloat(document.getElementById('calcValorAlvo').value) || 0;
+            const valorInicial = parseFloat(document.getElementById('calcValorInicial').value) || 0;
+            const aporteMensal = parseFloat(document.getElementById('calcAporteMensal').value) || 0;
+            const retornoAnual = parseFloat(document.getElementById('calcRetorno').value) || 0;
+
+            const container = document.getElementById('calcResultado');
+
+            if (valorAlvo <= 0) {
+                container.innerHTML =
+                    '<div style="color:var(--danger);padding:6px;font-size:10px;">⚠️ Defina um valor alvo maior que zero.</div>';
+                return;
+            }
+
+            const retornoMensal = retornoAnual / 100 / 12;
+            let patrimonio = valorInicial;
+            let meses = 0;
+            const historico = [{ mes: 0, patrimonio: patrimonio }];
+
+            while (patrimonio < valorAlvo && meses < 600) {
+                meses++;
+                patrimonio = patrimonio * (1 + retornoMensal) + aporteMensal;
+                if (meses % 3 === 0 || patrimonio >= valorAlvo) {
+                    historico.push({ mes: meses, patrimonio: patrimonio });
+                }
+            }
+
+            const anos = Math.floor(meses / 12);
+            const mesesRestantes = meses % 12;
+            const totalAportado = valorInicial + (aporteMensal * meses);
+            const jurosGerados = patrimonio - totalAportado;
+
+            let p5 = valorInicial;
+            for (let i = 0; i < 60; i++) { p5 = p5 * (1 + retornoMensal) + aporteMensal; }
+
+            let html =
+                `
+                        <div class="calc-resultado">
+                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:3px;">
+                                <div>
+                                    <div style="font-size:8px;color:var(--text-tertiary);">🎯 Tempo necessário</div>
+                                    ${meses < 600 ? `
+                                        <div class="valor-principal" style="font-size:15px;">${anos}a ${mesesRestantes}m</div>
+                                    ` : `
+                                        <div class="valor-principal" style="font-size:15px;color:var(--danger);">>50 anos</div>
+                                    `}
+                                </div>
+                                <div style="text-align:right;">
+                                    <div style="font-size:8px;color:var(--text-tertiary);">📈 Patrimônio final</div>
+                                    <div class="valor-destaque" style="font-size:13px;color:var(--success);">R$ ${patrimonio.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, '.')}</div>
+                                </div>
+                            </div>
+
+                            <div class="calc-resumo">
+                                <div class="calc-resumo-item">
+                                    <div class="label">Aportes</div>
+                                    <div class="value" style="font-size:10px;">R$ ${totalAportado.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, '.')}</div>
+                                </div>
+                                <div class="calc-resumo-item">
+                                    <div class="label">Juros</div>
+                                    <div class="value" style="font-size:10px;color:${jurosGerados>0?'var(--success)':'var(--danger)'};">R$ ${jurosGerados.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, '.')}</div>
+                                </div>
+                                <div class="calc-resumo-item">
+                                    <div class="label">5 anos</div>
+                                    <div class="value" style="font-size:10px;color:var(--accent);">R$ ${p5.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, '.')}</div>
+                                </div>
+                                <div class="calc-resumo-item">
+                                    <div class="label">Retorno</div>
+                                    <div class="value" style="font-size:10px;color:var(--warning);">${retornoAnual}%</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+
+            container.innerHTML = html;
+
+            const graficoCard = document.getElementById('calcGraficoCard');
+            graficoCard.style.display = 'block';
+            renderizarCalcGrafico(historico, valorAlvo);
+        }
+
+        function renderizarCalcGrafico(historico, valorAlvo) {
+            if (calcChartInstance) { calcChartInstance.destroy();
+                calcChartInstance = null; }
+            const canvas = document.getElementById('calcChartCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const isDark = currentTheme === 'dark';
+            const textColor = isDark ? '#94a3b8' : '#475569';
+            const gridColor = isDark ? '#2a2a2a' : '#e5e7eb';
+
+            const labels = historico.map(h => h.mes + 'm');
+            const dados = historico.map(h => h.patrimonio);
+
+            setTimeout(() => {
+                try {
+                    calcChartInstance = new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: labels,
+                            datasets: [{
+                                label: 'Patrimônio',
+                                data: dados,
+                                borderColor: '#4f46e5',
+                                backgroundColor: 'rgba(79,70,229,0.1)',
+                                fill: true,
+                                tension: 0.3,
+                                pointRadius: 0,
+                                borderWidth: 2
+                            }, {
+                                label: 'Meta',
+                                data: Array(labels.length).fill(valorAlvo),
+                                borderColor: '#22c55e',
+                                borderDash: [5, 5],
+                                borderWidth: 1.5,
+                                pointRadius: 0,
+                                fill: false
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    labels: { color: textColor, font: { size: 7 } }
+                                },
+                                tooltip: {
+                                    backgroundColor: isDark ? '#1a1a1a' : '#ffffff',
+                                    titleColor: isDark ? '#f1f5f9' : '#1a1a2e',
+                                    bodyColor: isDark ? '#94a3b8' : '#6b7280',
+                                    borderColor: isDark ? '#2a2a2a' : '#e5e7eb',
+                                    borderWidth: 1,
+                                    cornerRadius: 6,
+                                    padding: 5,
+                                    callbacks: {
+                                        label: function(context) {
+                                            if (context.datasetIndex === 0) {
+                                                return `Patrimônio: R$ ${context.parsed.y.toFixed(2)}`;
+                                            }
+                                            return `Meta: R$ ${context.parsed.y.toFixed(2)}`;
+                                        }
+                                    }
+                                }
+                            },
+                            scales: {
+                                x: {
+                                    grid: { color: gridColor, drawBorder: false },
+                                    ticks: { color: textColor, maxTicksLimit: 10, font: { size: 6 } }
+                                },
+                                y: {
+                                    grid: { color: gridColor, drawBorder: false },
+                                    ticks: {
+                                        color: textColor,
+                                        font: { size: 6 },
+                                        callback: function(value) {
+                                            if (value >= 1000) { return 'R$ ' + (value / 1000).toFixed(0) + 'k'; }
+                                            return 'R$ ' + value.toFixed(0);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    });
+                } catch (e) {
+                    setTimeout(() => { renderizarCalcGrafico(historico, valorAlvo); }, 300);
+                }
+            }, 100);
+        }
+
+        // ========================================================================
+        //  ANÁLISE DE ATIVOS
+        // ========================================================================
+
+        function analisarAtivo() {
+            const input = document.getElementById('analiseInput');
+            const ticker = input.value.trim().toUpperCase();
+            if (!ticker) {
+                mostrarErro('analiseResultadoMercado', 'Digite um ticker para analisar');
+                return;
+            }
+
+            const ativo = getAtivo(ticker);
+            if (!ativo) {
+                mostrarErro('analiseResultadoMercado', `Ativo "${ticker}" não encontrado.`);
+                return;
+            }
+
+            if (!analiseHistorico.includes(ticker)) {
+                analiseHistorico.unshift(ticker);
+                if (analiseHistorico.length > 5) analiseHistorico.pop();
+                renderizarHistorico();
+            }
+
+            mostrarResultadoAnalise(ticker, ativo);
+        }
+
+        function mostrarErro(elementId, msg) {
+            const el = document.getElementById(elementId);
+            if (el) {
+                el.innerHTML =
+                    `<div class="card" style="border-color:var(--danger);"><div style="color:var(--danger);font-weight:600;font-size:11px;"><i class="fas fa-exclamation-circle"></i> ${msg}</div></div>`;
+            }
+        }
+
+        function renderizarHistorico() {
+            const container = document.getElementById('analiseHistorico');
+            if (!container) return;
+            container.innerHTML = analiseHistorico.map(t =>
+                `<button class="btn btn-sm btn-secondary" onclick="document.getElementById('analiseInput').value='${t}';analisarAtivo();">${t}</button>`
+            ).join('');
+        }
+
+        function mostrarResultadoAnalise(ticker, ativo) {
+            const container = document.getElementById('analiseResultadoMercado');
+            if (!container) return;
+
+            const indicadores = [
+                { key: 'P/L', valor: ativo.pl, media: 0, interp: interpretarPL(ativo.pl) },
+                { key: 'P/VP', valor: ativo.pvp, media: 0, interp: interpretarPVP(ativo.pvp) },
+                { key: 'ROE', valor: ativo.roe, media: 0, interp: interpretarROE(ativo.roe) },
+                { key: 'Dividend Yield', valor: ativo.dividend_yield, media: 0, interp: interpretarDY(ativo
+                        .dividend_yield) },
+                { key: 'Endividamento', valor: ativo.endividamento, media: 0, interp: interpretarEnd(ativo
+                        .endividamento) }
+            ];
+
+            const { score, detalhes } = calcularScore(ativo);
+
+            const pontosFortes = [];
+            const pontosAtencao = [];
+            if (ativo.roe > 20) pontosFortes.push(`ROE elevado (${ativo.roe}%)`);
+            if (ativo.dividend_yield > 8) pontosFortes.push(`Alto dividend yield (${ativo.dividend_yield}%)`);
+            if (ativo.endividamento > 60) pontosAtencao.push(`Endividamento alto (${ativo.endividamento}%)`);
+            if (ativo.roe < 10) pontosAtencao.push(`ROE baixo (${ativo.roe}%)`);
+
+            if (ativo.setor === 'FIIs') {
+                if (ativo.vacancia < 3) pontosFortes.push(`Vacância baixa (${ativo.vacancia}%)`);
+                if (ativo.vacancia > 5) pontosAtencao.push(`Vacância elevada (${ativo.vacancia}%)`);
+                if (ativo.segmento) pontosFortes.push(`Segmento: ${ativo.segmento}`);
+            }
+
+            const precoAtual = ativo.preco || 0;
+            const cenarios = {
+                'Otimista': `R$ ${(precoAtual * 1.25).toFixed(2)} (+25%)`,
+                'Neutro': `R$ ${(precoAtual * 1.05).toFixed(2)} (+5%)`,
+                'Pessimista': `R$ ${(precoAtual * 0.85).toFixed(2)} (-15%)`
+            };
+
+            const macro = MACRO_DADOS;
+            const contextoMacro = {
+                'Selic': `${macro.selic}% - ${macro.selic > 12 ? 'Alta' : 'Baixa'}`,
+                'IPCA': `${macro.ipca}% - ${macro.ipca > 5 ? 'Pressionada' : 'Controlada'}`,
+                'Dólar': `R$ ${macro.dolar_comercial}`
+            };
+
+            let interpGeral = '';
+            if (ativo.pl < 10 && ativo.roe > 20) {
+                interpGeral = 'Boa combinação de valuation atrativo com alta eficiência.';
+            } else if (ativo.pl > 20) {
+                interpGeral = 'P/L elevado sugere expectativas de crescimento.';
+            } else {
+                interpGeral = 'Indicadores dentro da média do setor.';
+            }
+            if (ativo.dividend_yield > 6) {
+                interpGeral += ` DY de ${ativo.dividend_yield}% - bom para renda passiva.`;
+            }
+
+            if (ativo.setor === 'FIIs') {
+                if (ativo.segmento === 'Recebíveis') {
+                    interpGeral += ' FII de recebíveis (CRI) - beneficia-se de juros altos.';
+                } else if (ativo.segmento === 'Logística') {
+                    interpGeral += ' FII de logística com baixa vacância.';
+                }
+            }
+
+            const histPreco = gerarHistoricoPreco(ticker, 90);
+
+            let html =
+                `
+                        <div class="card">
+                            <div class="result-header">
+                                <span class="result-ticker">${ticker}</span>
+                                <span class="result-type">${ativo.setor || 'Ativo'} ${ativo.segmento ? '• ' + ativo.segmento : ''}</span>
+                            </div>
+                            <div style="color:var(--text-secondary);font-size:10px;margin-bottom:2px;">${ativo.nome || ''}</div>
+                            <div style="display:flex;gap:3px;margin-bottom:3px;flex-wrap:wrap;">
+                                <span class="tag ${score>=80?'tag-success':score>=60?'tag-warning':'tag-danger'}">Score: ${score}</span>
+                                ${detalhes.slice(0,2).map(d => `<span class="tag tag-info">${d}</span>`).join('')}
+                            </div>
+                            <div class="result-interp">${interpGeral}</div>
+
+                            <div style="margin-top:4px;">
+                                ${indicadores.map(ind => `
+                                    <div class="metric-row">
+                                        <div>
+                                            <div class="metric-label">${ind.key}</div>
+                                            <div class="metric-compare">${ind.interp}</div>
+                                        </div>
+                                        <div style="text-align:right;">
+                                            <div class="metric-value" style="color:${getMetricColor(ind.key, ind.valor, ind.media)}">
+                                                ${typeof ind.valor === 'number' ? ind.valor.toFixed(1) : ind.valor}
+                                            </div>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+
+                            ${pontosFortes.length > 0 ? `
+                                <div style="margin-top:4px;">
+                                    <div style="color:var(--success);font-weight:600;font-size:10px;">✅ Pontos Fortes</div>
+                                    <ul class="point-list">
+                                        ${pontosFortes.map(p => `<li><i class="fas fa-check-circle" style="color:var(--success);"></i> ${p}</li>`).join('')}
+                                    </ul>
+                                </div>
+                            ` : ''}
+
+                            ${pontosAtencao.length > 0 ? `
+                                <div style="margin-top:3px;">
+                                    <div style="color:var(--danger);font-weight:600;font-size:10px;">⚠️ Atenção</div>
+                                    <ul class="point-list">
+                                        ${pontosAtencao.map(p => `<li><i class="fas fa-exclamation-triangle" style="color:var(--danger);"></i> ${p}</li>`).join('')}
+                                    </ul>
+                                </div>
+                            ` : ''}
+
+                            <div style="margin-top:4px;">
+                                <div style="font-weight:600;font-size:10px;color:var(--text-primary);">🌎 Contexto</div>
+                                ${Object.entries(contextoMacro).map(([k,v]) => `
+                                    <div class="metric-row" style="border-bottom:none;padding:1px 0;">
+                                        <span class="metric-label">${k}</span>
+                                        <span class="metric-value" style="font-size:9px;font-weight:400;">${v}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+
+                            <div style="margin-top:4px;">
+                                <div style="font-weight:600;font-size:10px;color:var(--text-primary);">🎯 Cenários</div>
+                                ${Object.entries(cenarios).map(([k,v]) => `
+                                    <div class="metric-row" style="border-bottom:none;padding:1px 0;">
+                                        <span class="metric-label">${k}</span>
+                                        <span class="metric-value" style="font-size:9px;font-weight:400;">${v}</span>
+                                    </div>
+                                `).join('')}
+                                <div style="font-size:7px;color:var(--text-tertiary);margin-top:1px;font-style:italic;">
+                                    * Cenários teóricos para fins educacionais
+                                </div>
+                            </div>
+
+                            <div style="margin-top:4px;display:flex;gap:3px;flex-wrap:wrap;">
+                                <button class="btn btn-sm btn-primary" onclick="document.getElementById('compareInput').value='${ticker}';navigateTo('analises');adicionarComparacao();">
+                                    <i class="fas fa-plus"></i> Comparar
+                                </button>
+                                <button class="btn btn-sm btn-success" onclick="document.getElementById('analiseInput').value='${ticker}';navigateTo('carteira');abrirModalAdicionarAtivo();">
+                                    <i class="fas fa-briefcase"></i> Adicionar
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div style="font-weight:600;font-size:10px;color:var(--text-primary);margin-bottom:3px;">
+                                📈 Evolução (90 dias)
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="chartCanvas"></canvas>
+                            </div>
+                            <div class="chart-stats">
+                                <div class="chart-stat">
+                                    <div class="label">Máx</div>
+                                    <div class="value" style="color:var(--success);">${Math.max(...histPreco.map(d=>d.preco)).toFixed(2)}</div>
+                                </div>
+                                <div class="chart-stat">
+                                    <div class="label">Mín</div>
+                                    <div class="value" style="color:var(--danger);">${Math.min(...histPreco.map(d=>d.preco)).toFixed(2)}</div>
+                                </div>
+                                <div class="chart-stat">
+                                    <div class="label">Média</div>
+                                    <div class="value" style="color:var(--warning);">${(histPreco.reduce((s,d)=>s+d.preco,0)/histPreco.length).toFixed(2)}</div>
+                                </div>
+                                <div class="chart-stat">
+                                    <div class="label">Atual</div>
+                                    <div class="value" style="color:var(--accent);">${(histPreco.length > 0 ? histPreco[histPreco.length-1].preco : 0).toFixed(2)}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div style="font-weight:600;font-size:10px;color:var(--text-primary);margin-bottom:3px;">📚 Glossário</div>
+                            ${Object.entries(GLOSSARIO).map(([termo, def]) => `
+                                <div class="glossary-item">
+                                    <div class="glossary-term">${termo}</div>
+                                    <div class="glossary-def">${def}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+
+            container.innerHTML = html;
+            renderizarGrafico(histPreco);
+        }
+
+        // ========================================================================
+        //  GRÁFICO
+        // ========================================================================
+
+        function renderizarGrafico(dados) {
+            if (chartInstance) { chartInstance.destroy();
+                chartInstance = null; }
+            const canvas = document.getElementById('chartCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            if (window.chartRendered) return;
+            window.chartRendered = true;
+
+            setTimeout(() => {
+                try {
+                    const isDark = currentTheme === 'dark';
+                    const textColor = isDark ? '#94a3b8' : '#475569';
+                    const gridColor = isDark ? '#2a2a2a' : '#e5e7eb';
+
+                    chartInstance = new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: dados.map(d => d.data.substring(5, 10)),
+                            datasets: [{
+                                label: 'Preço',
+                                data: dados.map(d => d.preco),
+                                borderColor: '#4f46e5',
+                                backgroundColor: 'rgba(79,70,229,0.1)',
+                                fill: true,
+                                tension: 0.3,
+                                pointRadius: 0,
+                                borderWidth: 2
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { display: false },
+                                tooltip: {
+                                    backgroundColor: isDark ? '#1a1a1a' : '#ffffff',
+                                    titleColor: isDark ? '#f1f5f9' : '#1a1a2e',
+                                    bodyColor: isDark ? '#94a3b8' : '#6b7280',
+                                    borderColor: isDark ? '#2a2a2a' : '#e5e7eb',
+                                    borderWidth: 1,
+                                    cornerRadius: 6,
+                                    padding: 5,
+                                    callbacks: { label: function(context) { return `R$ ${context.parsed.y.toFixed(2)}`; } }
+                                }
+                            },
+                            scales: {
+                                x: {
+                                    grid: { color: gridColor, drawBorder: false },
+                                    ticks: { color: textColor, maxTicksLimit: 10, font: { size: 6 } }
+                                },
+                                y: {
+                                    grid: { color: gridColor, drawBorder: false },
+                                    ticks: { color: textColor, font: { size: 6 }, callback: function(value) { return 'R$ ' +
+                                                value.toFixed(0); } }
+                                }
+                            }
+                        }
+                    });
+                } catch (e) {
+                    setTimeout(() => { window.chartRendered = false;
+                        renderizarGrafico(dados); }, 300);
+                }
+            }, 100);
+        }
+
+        // ========================================================================
+        //  COMPARAÇÃO
+        // ========================================================================
+
+        function adicionarComparacao() {
+            const input = document.getElementById('compareInput');
+            const ticker = input.value.trim().toUpperCase();
+            if (!ticker) return;
+            if (compareList.includes(ticker)) { alert('Este ativo já está na lista'); return; }
+            if (compareList.length >= 5) { alert('Máximo de 5 ativos'); return; }
+            if (!getAtivo(ticker)) { alert(`Ativo "${ticker}" não encontrado`); return; }
+            compareList.push(ticker);
+            input.value = '';
+            renderizarCompareTags();
+            document.getElementById('compareResultado').innerHTML = '';
+        }
+
+        function removerComparacao(ticker) {
+            compareList = compareList.filter(t => t !== ticker);
+            renderizarCompareTags();
+            document.getElementById('compareResultado').innerHTML = '';
+        }
+
+        function renderizarCompareTags() {
+            const container = document.getElementById('compareTags');
+            if (!container) return;
+            if (compareList.length === 0) {
+                container.innerHTML =
+                    '<span style="color:var(--text-tertiary);font-size:9px;">Adicione ativos (mínimo 2)</span>';
+                return;
+            }
+            container.innerHTML = compareList.map(t =>
+                `<span class="compare-tag">${t} <span class="remove" onclick="removerComparacao('${t}')">✕</span></span>`
+            ).join('');
+            const btn = document.getElementById('compareBtn');
+            if (btn) btn.style.display = compareList.length >= 2 ? 'block' : 'none';
+        }
+
+        function executarComparacao() {
+            if (compareList.length < 2) { alert('Adicione pelo menos 2 ativos'); return; }
+            const container = document.getElementById('compareResultado');
+            if (!container) return;
+            const ativos = compareList.map(t => getAtivo(t)).filter(a => a);
+            if (ativos.length < 2) {
+                container.innerHTML =
+                    '<div class="card" style="border-color:var(--danger);color:var(--danger);">Ativos inválidos</div>';
+                return;
+            }
+
+            const indicadores = ['pl', 'pvp', 'roe', 'dividend_yield', 'endividamento'];
+            const labels = { pl: 'P/L', pvp: 'P/VP', roe: 'ROE', dividend_yield: 'DY', endividamento: 'Endivid.' };
+            const melhorMaior = ['roe', 'dividend_yield'];
+
+            let html =
+                `<div class="card"><div style="font-weight:600;font-size:11px;color:var(--text-primary);margin-bottom:3px;">📊 Comparação</div><table class="compare-table"><thead><tr><th>Indicador</th>${ativos.map(a=>`<th>${a.ticker}</th>`).join('')}<th>Melhor</th></tr></thead><tbody>`;
+
+            indicadores.forEach(ind => {
+                const valores = ativos.map(a => ({ ticker: a.ticker, valor: a[ind] || 0 }));
+                const maxVal = Math.max(...valores.map(v => v.valor));
+                const minVal = Math.min(...valores.map(v => v.valor));
+                const melhor = melhorMaior.includes(ind) ? maxVal : minVal;
+                html +=
+                    `<tr><td style="font-weight:500;">${labels[ind]}</td>${valores.map(v=>{const isBest=v.valor===melhor;const isWorst=v.valor===(melhorMaior.includes(ind)?minVal:maxVal);let cls='';if(isBest)cls='best';if(isWorst&&!isBest)cls='worst';return`<td class="${cls}">${typeof v.valor==='number'?v.valor.toFixed(1):v.valor}</td>`;}).join('')}<td class="best">${ativos.find(a=>a[ind]===melhor)?.ticker||''}</td></tr>`;
+            });
+
+            html += `</tbody></table></div>`;
+
+            const plAtivos = ativos.map(a => ({ ticker: a.ticker, pl: a.pl }));
+            const melhorPL = plAtivos.reduce((a, b) => a.pl < b.pl ? a : b);
+            const melhorROE = ativos.reduce((a, b) => a.roe > b.roe ? a : b);
+            const melhorDY = ativos.reduce((a, b) => a.dividend_yield > b.dividend_yield ? a : b);
+            const melhorEnd = ativos.reduce((a, b) => a.endividamento < b.endividamento ? a : b);
+
+            const partes = [];
+            if (melhorPL) partes.push(`P/L: ${melhorPL.ticker} (${melhorPL.pl.toFixed(1)})`);
+            if (melhorROE) partes.push(`ROE: ${melhorROE.ticker} (${melhorROE.roe.toFixed(1)}%)`);
+            if (melhorDY) partes.push(`DY: ${melhorDY.ticker} (${melhorDY.dividend_yield.toFixed(1)}%)`);
+            if (melhorEnd) partes.push(`Endivid.: ${melhorEnd.ticker} (${melhorEnd.endividamento.toFixed(1)}%)`);
+
+            html +=
+                `<div class="card" style="margin-top:3px;"><div style="font-weight:600;font-size:10px;color:var(--text-primary);margin-bottom:2px;">📝 Análise</div><div style="color:var(--text-secondary);font-size:9px;line-height:1.3;">${partes.join(' • ')}</div></div>`;
+
+            container.innerHTML = html;
+        }
+
+        // ========================================================================
+        //  FILTROS
+        // ========================================================================
+
+        function setFiltroTipo(tipo) {
+            filtroTipo = tipo;
+            document.querySelectorAll('[id^="filtroTipo"]').forEach(b => { b.className = 'btn btn-sm btn-secondary'; });
+            const btn = document.getElementById(`filtroTipo${tipo.charAt(0).toUpperCase()+tipo.slice(1)}`);
+            if (btn) btn.className = 'btn btn-sm btn-primary';
+
+            const isFiis = tipo === 'fiis';
+            const isEtfs = tipo === 'etfs';
+
+            const setorGroup = document.getElementById('filtroSetorGroup');
+            const segmentoGroup = document.getElementById('filtroSegmentoGroup');
+            const plGroup = document.getElementById('filtroPlGroup');
+            const roeGroup = document.getElementById('filtroRoeGroup');
+            const endGroup = document.getElementById('filtroEndGroup');
+            const vacanciaGroup = document.getElementById('filtroVacanciaGroup');
+
+            if (setorGroup) setorGroup.style.display = isFiis || isEtfs ? 'none' : 'block';
+            if (segmentoGroup) segmentoGroup.style.display = isFiis ? 'block' : 'none';
+            if (plGroup) plGroup.style.display = isFiis || isEtfs ? 'none' : 'block';
+            if (roeGroup) roeGroup.style.display = isFiis || isEtfs ? 'none' : 'block';
+            if (endGroup) endGroup.style.display = isFiis || isEtfs ? 'none' : 'block';
+            if (vacanciaGroup) vacanciaGroup.style.display = isFiis ? 'block' : 'none';
+
+            if (isFiis) {
+                const segs = getSegmentos();
+                const sel = document.getElementById('filtroSegmento');
+                if (sel) sel.innerHTML = '<option value="">Todos</option>' + segs.map(s => `<option value="${s}">${s}</option>`)
+                    .join('');
+            } else if (!isEtfs) {
+                const setores = getSetores();
+                const sel = document.getElementById('filtroSetor');
+                if (sel) sel.innerHTML = '<option value="">Todos</option>' + setores.map(s =>
+                    `<option value="${s}">${s}</option>`).join('');
+            }
+            const resultados = document.getElementById('filtroResultados');
+            if (resultados) resultados.innerHTML = '';
+        }
+
+        function aplicarFiltros() {
+            const container = document.getElementById('filtroResultados');
+            if (!container) return;
+            container.innerHTML = '<div class="loading"><div class="spinner"></div> Filtrando...</div>';
+
+            setTimeout(() => {
+                let ativos = [];
+                if (filtroTipo === 'acoes') {
+                    ativos = getAcoes();
+                    const setor = document.getElementById('filtroSetor')?.value || '';
+                    const dyMin = parseFloat(document.getElementById('filtroDy')?.value || 0);
+                    const plMax = parseFloat(document.getElementById('filtroPl')?.value || 30);
+                    const roeMin = parseFloat(document.getElementById('filtroRoe')?.value || 0);
+                    const endMax = parseFloat(document.getElementById('filtroEnd')?.value || 100);
+                    const ordenar = document.getElementById('filtroOrdenar')?.value || 'dividend_yield';
+
+                    if (setor) ativos = ativos.filter(a => a.setor === setor);
+                    if (dyMin) ativos = ativos.filter(a => a.dividend_yield >= dyMin);
+                    if (plMax) ativos = ativos.filter(a => a.pl <= plMax);
+                    if (roeMin) ativos = ativos.filter(a => a.roe >= roeMin);
+                    if (endMax) ativos = ativos.filter(a => a.endividamento <= endMax);
+                    ativos.sort((a, b) => { const va = a[ordenar] || 0;
+                        const vb = b[ordenar] || 0; return vb - va; });
+                } else if (filtroTipo === 'fiis') {
+                    ativos = getFiis();
+                    const seg = document.getElementById('filtroSegmento')?.value || '';
+                    const dyMin = parseFloat(document.getElementById('filtroDy')?.value || 0);
+                    const vacMax = parseFloat(document.getElementById('filtroVacancia')?.value || 10);
+                    if (seg) ativos = ativos.filter(a => a.segmento === seg);
+                    if (dyMin) ativos = ativos.filter(a => a.dividend_yield >= dyMin);
+                    if (vacMax) ativos = ativos.filter(a => (a.vacancia || 0) <= vacMax);
+                    ativos.sort((a, b) => (b.dividend_yield || 0) - (a.dividend_yield || 0));
+                } else {
+                    ativos = getEtfs();
+                    ativos.sort((a, b) => (b.perf || 0) - (a.perf || 0));
+                }
+
+                if (ativos.length === 0) {
+                    container.innerHTML =
+                        `<div class="card" style="text-align:center;padding:8px;color:var(--text-secondary);font-size:10px;"><i class="fas fa-search" style="font-size:14px;opacity:0.5;display:block;margin-bottom:2px;"></i>Nenhum ativo encontrado</div>`;
+                    return;
+                }
+
+                let html =
+                    `<div style="font-weight:600;font-size:11px;color:var(--text-primary);margin-bottom:3px;">📊 ${ativos.length} ativos</div>`;
+
+                ativos.slice(0, 30).forEach(a => {
+                    const { score } = calcularScore(a);
+                    const tipoIcon = a.setor === 'FIIs' ? '🏢' : a.setor === 'ETFs' ? '📊' : '📈';
+                    html += `
+                            <div class="filter-result-item" onclick="document.getElementById('analiseInput').value='${a.ticker}';navigateTo('mercado');analisarAtivo();">
+                                <div>
+                                    <span class="ticker">${tipoIcon} ${a.ticker}</span>
+                                    <span class="name">${a.nome || ''}</span>
+                                    <span class="tag ${score>=80?'tag-success':score>=60?'tag-warning':'tag-danger'}" style="font-size:6px;margin-left:2px;">${score}</span>
+                                </div>
+                                <div class="badges">
+                                    ${a.dividend_yield ? `<span class="badge" style="background:var(--accent);color:#fff;">DY ${a.dividend_yield}%</span>` : ''}
+                                    ${a.roe ? `<span class="badge" style="background:var(--success);color:#fff;">ROE ${a.roe}%</span>` : ''}
+                                </div>
+                            </div>
+                        `;
+                });
+
+                if (ativos.length > 30) {
+                    html +=
+                        `<div style="color:var(--text-tertiary);font-size:8px;text-align:center;padding:2px;">+ ${ativos.length - 30} não exibidos</div>`;
+                }
+
+                container.innerHTML = html;
+            }, 300);
+        }
+
+        function limparFiltros() {
+            const setor = document.getElementById('filtroSetor');
+            const segmento = document.getElementById('filtroSegmento');
+            const dy = document.getElementById('filtroDy');
+            const dyLabel = document.getElementById('filtroDyLabel');
+            const pl = document.getElementById('filtroPl');
+            const plLabel = document.getElementById('filtroPlLabel');
+            const roe = document.getElementById('filtroRoe');
+            const roeLabel = document.getElementById('filtroRoeLabel');
+            const end = document.getElementById('filtroEnd');
+            const endLabel = document.getElementById('filtroEndLabel');
+            const vacancia = document.getElementById('filtroVacancia');
+            const vacanciaLabel = document.getElementById('filtroVacanciaLabel');
+            const ordenar = document.getElementById('filtroOrdenar');
+
+            if (setor) setor.value = '';
+            if (segmento) segmento.value = '';
+            if (dy) dy.value = 0;
+            if (dyLabel) dyLabel.textContent = '0';
+            if (pl) pl.value = 30;
+            if (plLabel) plLabel.textContent = '30';
+            if (roe) roe.value = 0;
+            if (roeLabel) roeLabel.textContent = '0';
+            if (end) end.value = 100;
+            if (endLabel) endLabel.textContent = '100';
+            if (vacancia) vacancia.value = 10;
+            if (vacanciaLabel) vacanciaLabel.textContent = '10';
+            if (ordenar) ordenar.value = 'dividend_yield';
+
+            const resultados = document.getElementById('filtroResultados');
+            if (resultados) resultados.innerHTML = '';
+        }
+
+        // ========================================================================
+        //  NOTÍCIAS
+        // ========================================================================
+
+        function carregarNoticias() {
+            const lista = document.getElementById('noticiasLista');
+            if (lista && lista.children.length > 0) return;
+            buscarNoticias();
+        }
+
+        function buscarNoticias() {
+            const input = document.getElementById('noticiasInput');
+            const ticker = input ? input.value.trim().toUpperCase() : '';
+            let noticias = NOTICIAS_MOCK;
+            if (ticker) {
+                noticias = noticias.filter(n => n.titulo.toUpperCase().includes(ticker) || n.resumo.toUpperCase().includes(
+                ticker));
+            }
+
+            const cats = [...new Set(NOTICIAS_MOCK.map(n => n.categoria))];
+            const catContainer = document.getElementById('noticiasCategorias');
+            if (catContainer) {
+                catContainer.innerHTML =
+                    `<button class="btn btn-sm btn-primary" onclick="filtrarNoticiasCategoria(null)">Todas</button>${cats.map(c=>`<button class="btn btn-sm btn-secondary" onclick="filtrarNoticiasCategoria('${c}')">${c}</button>`).join('')}`;
+            }
+
+            const container = document.getElementById('noticiasLista');
+            if (!container) return;
+            if (noticias.length === 0) {
+                container.innerHTML =
+                    `<div class="empty-state"><i class="fas fa-newspaper"></i><div style="font-size:10px;">Nenhuma notícia</div></div>`;
+                return;
+            }
+
+            container.innerHTML = noticias.map(n => `
+                    <div class="news-item" onclick="window.open('${n.link||'#'}','_blank')">
+                        <div class="news-header"><span class="news-source">${n.fonte}</span><span>${formatDate(n.data)}</span></div>
+                        <div class="news-title">${n.titulo}</div>
+                        <div class="news-summary">${n.resumo}</div>
+                        <div style="margin-top:1px;"><span class="tag tag-info">${n.categoria}</span></div>
+                    </div>
+                `).join('');
+        }
+
+        function filtrarNoticiasCategoria(cat) {
+            let noticias = NOTICIAS_MOCK;
+            if (cat) noticias = noticias.filter(n => n.categoria === cat);
+            const container = document.getElementById('noticiasLista');
+            if (!container) return;
+            if (noticias.length === 0) {
+                container.innerHTML =
+                    `<div class="empty-state"><i class="fas fa-newspaper"></i><div style="font-size:10px;">Nenhuma notícia</div></div>`;
+                return;
+            }
+            container.innerHTML = noticias.map(n => `
+                    <div class="news-item" onclick="window.open('${n.link||'#'}','_blank')">
+                        <div class="news-header"><span class="news-source">${n.fonte}</span><span>${formatDate(n.data)}</span></div>
+                        <div class="news-title">${n.titulo}</div>
+                        <div class="news-summary">${n.resumo}</div>
+                        <div style="margin-top:1px;"><span class="tag tag-info">${n.categoria}</span></div>
+                    </div>
+                `).join('');
+        }
+
+        // ========================================================================
+        //  MACRO
+        // ========================================================================
+
+        function carregarMacro() {
+            const container = document.getElementById('macroContent');
+            if (!container) return;
+            const macro = MACRO_DADOS;
+
+            const itens = [
+                { label: 'Selic', value: `${macro.selic}%`, cor: macro.selic > 12 ? 'var(--danger)' : 'var(--success)' },
+                { label: 'CDI', value: `${macro.cdi}%`, cor: 'var(--text-primary)' },
+                { label: 'IPCA', value: `${macro.ipca}%`, cor: macro.ipca > 5 ? 'var(--danger)' : 'var(--success)' },
+                { label: 'IGP-M', value: `${macro.igpm}%`, cor: 'var(--text-primary)' },
+                { label: 'PIB', value: `${macro.pib_anual}%`, cor: macro.pib_anual > 2 ? 'var(--success)' :
+                        'var(--warning)' },
+                { label: 'Dólar', value: `R$ ${macro.dolar_comercial}`, cor: 'var(--text-primary)' },
+                { label: 'Ibovespa', value: `${macro.ibovespa}`, cor: 'var(--text-primary)' },
+                { label: 'Ouro', value: `R$ ${macro.ouro}`, cor: 'var(--text-primary)' }
+            ];
+
+            let analise = '';
+            if (macro.selic > 12) analise += '🔴 Juros elevados favorecem renda fixa. ';
+            else analise += '🟢 Juros moderados favorecem renda variável. ';
+            if (macro.ipca > 5) analise += '🔴 Inflação pressionada. ';
+            else analise += '🟢 Inflação controlada. ';
+            if (macro.dolar_comercial > 5.2) analise += '🟡 Dólar alto favorece exportadores. ';
+            else analise += '🟡 Dólar controlado. ';
+
+            container.innerHTML = `
+                    <div style="font-weight:600;font-size:11px;color:var(--text-primary);margin-bottom:3px;">📊 Painel Macro</div>
+                    <div class="macro-grid">${itens.map(item=>`<div class="macro-item"><div class="label">${item.label}</div><div class="value" style="color:${item.cor};">${item.value}</div></div>`).join('')}</div>
+                    <div style="margin-top:3px;padding:5px;background:var(--bg-input);border-radius:4px;border-left:3px solid var(--accent);font-size:9px;color:var(--text-secondary);line-height:1.3;">
+                        ${analise}
+                    </div>
+                    <div style="font-size:6px;color:var(--text-tertiary);text-align:center;margin-top:3px;">Atualizado: ${new Date(macro.data_atualizacao).toLocaleDateString('pt-BR')}</div>
+                `;
+        }
+
+        // ========================================================================
+        //  EDUCAÇÃO
+        // ========================================================================
+
+        function carregarEducacao() {
+            const container = document.getElementById('educacaoContent');
+            if (!container) return;
+            container.innerHTML =
+                `<div style="font-weight:600;font-size:11px;color:var(--text-primary);margin-bottom:3px;">📚 Aprenda</div>${EDUCACAO_DADOS.map(a=>`<div class="edu-item" onclick="toggleEdu('${a.id}')"><div class="edu-title">${a.titulo}</div>${eduAberto===a.id?`<div class="edu-content">${a.conteudo}</div><div class="edu-source">Fonte: ${a.fonte}</div>`:''}<div style="color:var(--accent);font-size:8px;margin-top:1px;">${eduAberto===a.id?'🔼 Fechar':'🔽 Ler'}</div></div>`).join('')}`;
+        }
+
+        function toggleEdu(id) { eduAberto = eduAberto === id ? null : id;
+            carregarEducacao(); }
+
+        // ========================================================================
+        //  INICIALIZAÇÃO
+        // ========================================================================
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const tickers = Object.keys(BASE_ATIVOS).sort();
+            ['tickerSuggestions', 'tickerSuggestions2', 'tickerSuggestionsModal'].forEach(id => {
+                const datalist = document.getElementById(id);
+                if (datalist) {
+                    datalist.innerHTML = tickers.map(t =>
+                        `<option value="${t}">${t} - ${BASE_ATIVOS[t].nome}</option>`
+                    ).join('');
+                }
+            });
+
+            setFiltroTipo('acoes');
+            renderizarCompareTags();
+            renderizarHistorico();
+
+            carregarCarteira();
+
+            console.log(`📊 Sigma Analytica carregado com ${Object.keys(BASE_ATIVOS).length} ativos!`);
+
+            renderPatrimonioChart();
+            carregarSugestoes();
+            carregarRankings();
+            gerarCarteira('moderado');
+
+            const activeTab = document.querySelector('.tab-content.active');
+            if (activeTab) {
+                const id = activeTab.id;
+                if (id === 'tab-macro') carregarMacro();
+                if (id === 'tab-educacao') carregarEducacao();
+                if (id === 'tab-noticias') carregarNoticias();
+                if (id === 'tab-calculadora') calcularInvestimento();
+            }
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                const activeTab = document.querySelector('.tab-content.active');
+                if (activeTab) {
+                    const id = activeTab.id;
+                    if (id === 'tab-mercado') analisarAtivo();
+                    else if (id === 'tab-analises') adicionarComparacao();
+                    else if (id === 'tab-noticias') buscarNoticias();
+                    else if (id === 'tab-calculadora') calcularInvestimento();
+                }
+            }
+        });
+
+        console.log(`%c Sigma Analytica v8.0 `, 'background:#4f46e5;color:#fff;font-size:13px;font-weight:bold;padding:3px 6px;border-radius:4px;');
+        console.log(`%c Modo escuro puro preto + Carteira integrada `, 'color:#6b7280;font-size:10px;');
+    </script>
+
+</body>
+</html>
